@@ -165,7 +165,6 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
 .mhero h1{font-size:clamp(36px,4.6vw,56px);margin-bottom:20px}
 .mhero .sub{font-size:19px;color:var(--espresso-soft)}
 .arch{border-radius:300px 300px 24px 24px;overflow:hidden;box-shadow:0 30px 70px rgba(42,32,24,.22);position:relative}
-.arch::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(212,169,78,0) 55%,rgba(201,111,35,.22));pointer-events:none}
 .arch img{width:100%;height:520px;object-fit:cover}
 .stats{display:flex;gap:48px;flex-wrap:wrap}
 .stat .num{font-family:'Fraunces',serif;font-size:42px;color:var(--gold);font-weight:600;line-height:1}

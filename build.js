@@ -274,7 +274,6 @@ function buildHome() {
       <div class="stats hero-stats">
         <div class="stat"><div class="num">${h.stat1Num}</div><div class="lbl">${h.stat1Label}</div></div>
         <div class="stat"><div class="num">${h.stat2Num}</div><div class="lbl">${h.stat2Label}</div></div>
-        <div class="stat"><div class="num">${h.stat3Num}</div><div class="lbl">${h.stat3Label}</div></div>
       </div>
     </div>
   </div>
@@ -691,7 +690,7 @@ function buildMatty() {
 <section class="section"><div class="wrap story">
   <p class="lede rv">I'm Matt Friedman, but everyone calls me Matty. I didn't come from real estate. I came from behind a bar, and before that, from rock bottom.</p>
   <p class="rv">No trust fund. No team. No listings handed to me. What I had was hustle, and a belief most people thought was naive: that leasing could be more than a stepping stone. That it could be a real business.</p>
-  <p class="rv">I spent five years as an independent broker learning every hard lesson this industry has, then five more onsite at Chicago's top luxury residential building. Along the way I closed <strong>more than 1,000 leases</strong> and earned <strong>over $2.5 million in rental commissions</strong>, not by selling homes, but by treating rentals like the business they really are.</p>
+  <p class="rv">I spent five years as an independent broker learning every hard lesson this industry has, then five more onsite at Chicago's top luxury residential building. Along the way I closed <strong>more than 1,000 leases</strong>, not by selling homes, but by treating rentals like the business they really are.</p>
   <p class="rv">Somewhere in those thousand leases I realized something: it was never talent. It was a <strong>system</strong>. Repeatable, teachable, and nobody was teaching it. Agents were quitting in their first year while a lucrative market sat right in front of them, overlooked.</p>
   <p class="rv">So I built ${C.brand.name}: the roadmap I wish someone had handed me. Every course, every script, every tracker inside comes from the field, not from theory that sounds nice on a slide.</p>
 </div></section>
@@ -699,7 +698,6 @@ ${follow}
 <section class="band"><div class="glow"></div><div class="wrap" style="position:relative"><div class="stats stats-centered">
   <div class="stat rv"><div class="num">${C.home.stat1Num}</div><div class="lbl" style="color:#A4937D">${C.home.stat1Label}</div></div>
   <div class="stat rv"><div class="num">${C.home.stat2Num}</div><div class="lbl" style="color:#A4937D">${C.home.stat2Label}</div></div>
-  <div class="stat rv"><div class="num">${C.home.stat3Num}</div><div class="lbl" style="color:#A4937D">${C.home.stat3Label}</div></div>
 </div></div></section>
 <section class="section"><div class="wrap"><div class="section-head rv"><div class="eyebrow">What We Stand For</div><h2>Driven by discipline. Powered by purpose.</h2></div><div class="cards3">
   <div class="card rv"><div class="tick">1</div><h3 style="font-size:22px;margin-bottom:12px">Excellence over ego</h3><p style="color:var(--espresso-soft);font-size:16px">We lead with value, not vanity.</p></div>
@@ -718,7 +716,7 @@ ${follow}
     "address": { "@type": "PostalAddress", "addressLocality": "Chicago", "addressRegion": "IL", "addressCountry": "US" },
     "sameAs": ["https://mattyv3rse.com", "https://www.threads.com/@mattyfbabyy"].concat(Object.values(m.social || {}))
   }), CSS_SHARED + MATTY_CSS, {
-    desc: "Matt Friedman is a Chicago luxury leasing expert with over $2.5M in rental commissions across 1,000+ leases. He founded Luxury Leasing Academy to teach agents how to build real rental businesses."
+    desc: "Matt Friedman is a Chicago luxury leasing expert with 10+ years in luxury rentals and 1,000+ leases closed. He founded Luxury Leasing Academy to teach agents how to build real rental businesses."
   }));
 }
 
