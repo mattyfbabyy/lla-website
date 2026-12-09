@@ -3,7 +3,7 @@
 //  Generates the complete site into /public from content.json
 //  EDIT content.json, NOT this file.
 // ============================================================
-const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, COURSES, TIERS } = require('./build-data.js');
+const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, COURSES, PHASES } = require('./build-data.js');
 
 const PRICE = s => `<span class="price-ph">${s}</span>`;
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -433,23 +433,24 @@ function buildClub() {
 // ---------- COURSES CATALOG ----------
 function buildCourses() {
   const ccard = c => `<a class="ccard rv" href="${c.slug}.html"><div class="ccard-img"><img src="img/c${c.n}-mockup.png" alt="${c.title}" loading="lazy"></div><div class="ccard-body"><div class="ccard-meta"><b>Course ${c.n}</b> &middot; ${c.level} &middot; ${c.lessons} lessons</div><h3>${c.title}</h3><p>${c.promise}</p><div class="ccard-foot">${PRICE(c.price)}<span class="ccard-cta">Learn More &rarr;</span></div></div></a>`;
-  let tiers = '';
-  for (const [label, level, idxs] of TIERS) {
-    const cards = idxs.map(i => ccard(COURSES[i])).join('');
-    tiers += `<div class="tier"><div class="tier-label rv"><span>${label}</span><h3>${level}</h3></div><div class="course-grid ${idxs.length===2?'two':''}">${cards}</div></div>`;
-  }
+  const roadmap = PHASES.map(p => `<li><a class="rm-step rv" href="#phase-${p.n}"><span class="rm-no">${p.n}</span><span class="rm-kicker">Phase ${p.n}</span><strong class="rm-name">${p.name}</strong><span class="rm-out">${p.outcome}</span><span class="rm-range">${p.range} &darr;</span></a></li>`).join('');
+  const phases = PHASES.map(p => {
+    const cards = p.idxs.map(i => ccard(COURSES[i])).join('');
+    return `<section class="phase" id="phase-${p.n}" aria-labelledby="phase-${p.n}-title"><div class="phase-head rv"><span>Phase ${p.n}</span><h2 id="phase-${p.n}-title">${p.name}</h2><em>${p.range}</em></div><div class="course-grid ${p.idxs.length===3?'':'two'}">${cards}</div></section>`;
+  }).join('');
   const body = `<header class="hero-split" style="padding:84px 0 34px">
   <div class="wrap">
     <div class="eyebrow rv in">The Curriculum</div>
     <style>@media (max-width:600px){.ch-h1 em{display:block}}</style>
-    <h1 class="rv in ch-h1" style="font-size:clamp(38px,5vw,58px);margin-bottom:18px">Nine courses. <em style="font-style:italic;color:var(--gold)">One system.</em></h1>
-    <p class="rv in" style="font-size:19px;color:var(--espresso-soft);max-width:620px">From your first lease to a scaled rental business, in order, step by step.</p>
+    <h1 class="rv in ch-h1" style="font-size:clamp(38px,5vw,58px);margin-bottom:18px">Three phases. <em style="font-style:italic;color:var(--gold)">One system.</em></h1>
+    <p class="rv in" style="font-size:19px;color:var(--espresso-soft);max-width:620px">Nine courses, taken in order, from your first lease to a scaled rental business.</p>
   </div>
 </header>
 <section class="section" style="padding-top:30px">
   <div class="wrap">
+    <ol class="roadmap" aria-label="The three phases">${roadmap}</ol>
     <div class="club-banner rv"><div><strong>Want all nine?</strong><p>Club members get every course, weekly coaching, and the full deliverables vault for ${PRICE(C.pricing.clubMonthly)}/month.</p></div><a href="club.html" class="btn btn-gold">See the Club &rarr;</a></div>
-    ${tiers}
+    ${phases}
   </div>
 </section>
 <section class="final">
@@ -460,7 +461,7 @@ function buildCourses() {
     <a href="club.html" class="btn btn-gold rv" style="font-size:17px;padding:16px 38px">Join the Elite Leasing Club</a>
   </div>
 </section>`;
-  write('courses.html', page(`Courses | ${C.brand.name}`, body, CSS_SHARED));
+  write('courses.html', page(`Courses | ${C.brand.name}`, body, CSS_SHARED, { desc: 'Nine courses in three phases: Launch, Pipeline, and Brand and Scale. The complete luxury leasing curriculum, taken in order.' }));
 }
 
 // ---------- COURSE DETAIL ----------

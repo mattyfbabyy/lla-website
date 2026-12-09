@@ -80,10 +80,24 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
 @media (prefers-reduced-motion:reduce){.club-banner{animation:none}}
 .club-banner strong{color:var(--gold-bright);font-family:'Fraunces',serif;font-size:20px;font-weight:600}
 .club-banner p{color:#CBBFAE;font-size:15.5px;margin-top:4px}
-.tier{margin-bottom:64px}
-.tier-label{display:flex;align-items:baseline;gap:16px;margin-bottom:26px}
-.tier-label h3{font-size:27px}
-.tier-label span{font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.roadmap{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-bottom:56px}
+.roadmap li{position:relative}
+.roadmap li::before{content:"";position:absolute;top:23px;left:46px;right:-34px;height:1.5px;background:rgba(185,137,47,.45)}
+.roadmap li:last-child::before{right:0;background:linear-gradient(90deg,rgba(185,137,47,.45),transparent)}
+.rm-step{display:block;color:var(--espresso)}
+.rm-no{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);background:var(--ivory);color:var(--gold);font-family:'Fraunces',serif;font-size:20px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;transition:background .25s,color .25s}
+.rm-step:hover .rm-no{background:var(--gold);color:#fff}
+.rm-kicker{display:block;font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.rm-name{display:block;font-family:'Fraunces',serif;font-weight:500;font-size:27px;line-height:1.12;letter-spacing:-0.01em;margin-bottom:10px}
+.rm-out{display:block;color:var(--espresso-soft);font-size:15.5px;max-width:330px;margin-bottom:14px}
+.rm-range{display:block;color:var(--gold);font-weight:600;font-size:14.5px}
+.rm-step:hover .rm-range{text-decoration:underline}
+.phase{margin-bottom:72px;scroll-margin-top:136px}
+.phase:last-child{margin-bottom:0}
+.phase-head{display:flex;align-items:baseline;gap:16px;margin-bottom:26px;padding-bottom:16px;border-bottom:1px solid rgba(185,137,47,.22)}
+.phase-head span{font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.phase-head h2{font-size:30px}
+.phase-head em{margin-left:auto;font-style:normal;font-size:14px;color:var(--haze)}
 .course-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
 .course-grid.two{grid-template-columns:repeat(2,1fr)}
 .ccard{background:var(--white);border:1px solid rgba(185,137,47,.18);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s;text-decoration:none;color:var(--espresso);cursor:pointer}
@@ -213,6 +227,17 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
   .foot-bottom{flex-direction:column;gap:6px}
   .club-banner{padding:22px 22px}
   .ccard-img img{height:230px}
+  .roadmap{grid-template-columns:1fr;gap:30px;margin-bottom:44px}
+  .roadmap li{padding-left:66px}
+  .roadmap li::before{top:46px;bottom:-30px;left:22.5px;right:auto;width:1.5px;height:auto}
+  .roadmap li:last-child::before{display:none}
+  .rm-no{position:absolute;left:-66px;top:0;margin:0}
+  .rm-step{position:relative}
+  .rm-name{font-size:24px}
+  .rm-out{max-width:none}
+  .phase{margin-bottom:56px;scroll-margin-top:120px}
+  .phase-head{flex-wrap:wrap;gap:4px 14px}
+  .phase-head h2{font-size:26px}
 }
 
 .foot-brand{text-align:center;padding-bottom:44px;margin-bottom:44px;border-bottom:1px solid rgba(185,137,47,.2)}

@@ -60,6 +60,14 @@ const COURSES = [
   modules:["Welcome","Why Scale Now","Advanced Lead Scaling","Tech, Data & AI","Operational Efficiency","Expanding Your Team","Financial Optimization","Sustaining Growth & New Markets","Action Plan"],
   deliverables:["Scaling Readiness & Vision Framework","Hiring & Onboarding System","Team Performance & Culture Playbook","Outsourcing & Delegation Playbook","Scalable Lead Acquisition System","Scaled Financial Model","Scaled Tech & Infrastructure","Automation & Workflow Library","Market Expansion Playbook","Exit Strategy & Wealth Building Framework"]},
 ];
-const TIERS = [["Start Here","Beginner",[0,1]],["Get Clients","Intermediate",[2,3,4]],["Go Pro","Professional",[5,6]],["Scale","Expert",[7,8]]];
+// The nine courses grouped into three phases (shown on the Courses page). idxs = positions in COURSES above.
+const PHASES = [
+ {n:1, name:'Launch', range:'Courses 1 and 2', idxs:[0,1],
+  outcome:"Learn how the luxury rental market works, get positioned, and build your list of go-to buildings."},
+ {n:2, name:'Pipeline', range:'Courses 3 to 5', idxs:[2,3,4],
+  outcome:"Fill your pipeline, turn showings into signed leases, and keep every client coming back."},
+ {n:3, name:'Brand and Scale', range:'Courses 6 to 9', idxs:[5,6,7,8],
+  outcome:"Build a brand that brings clients to you, then the systems and team behind a real business."},
+];
 
-module.exports = { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, COURSES, TIERS };
+module.exports = { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, COURSES, PHASES };
