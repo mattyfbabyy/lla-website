@@ -3,7 +3,7 @@
 //  Generates the complete site into /public from content.json
 //  EDIT content.json, NOT this file.
 // ============================================================
-const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, COURSES, PHASES } = require('./build-data.js');
+const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, COURSES, PHASES } = require('./build-data.js');
 
 const PRICE = s => `<span class="price-ph">${s}</span>`;
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,68 +257,97 @@ ${o.secondary || ''}`;
 // ---------- HOME ----------
 function buildHome() {
   const h = C.home;
-  const body = `<header class="hero" style="position:relative;overflow:hidden">
-  <div class="wrap home-hero-grid" id="herogrid">
-    <div class="rv in hero-media" style="position:relative">
-      <div class="arch"><img src="${C.images.heroPhoto}" alt="${C.brand.name}"></div>
-    </div>
-    <div class="rv in hero-copy">
+  // "90%" -> the number counts up on scroll, the suffix stays put
+  const big = /^(\d+)(.*)$/.exec(h.problemBig) || [null, '', h.problemBig];
+  // Moving strip: the two hero stats plus the extra lines in content.json (home.marquee)
+  const strip = [`${h.stat1Num} ${h.stat1Label.toLowerCase()}`, `${h.stat2Num} ${h.stat2Label.toLowerCase()}`].concat(h.marquee || []);
+  const stripItems = strip.map(t => `<li>${t}</li>`).join('');
+  const arrowL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
+  const arrowR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  const reasons = [
+    ['Faster commissions, no waiting', 'Sales agents wait months to close one deal. Rental agents close multiple deals a week. Get paid faster, and more consistently.'],
+    ['Clients who are ready to move', "Rental clients aren't browsing. They have a move-in date, a budget, and a decision to make. Fewer tire kickers, more closed deals."],
+    ['A market most agents overlook', "Everyone fights over the same sales listings. Luxury rentals are high volume and high demand, and most agents don't even know the opportunity exists."],
+  ].map(([t, p], i) => `<li class="hx-reason"><span class="hx-tick">${i + 1}<i aria-hidden="true">${i + 1}</i></span><h3>${t}</h3><p>${p}</p></li>`).join('\n      ');
+  const pathSteps = [
+    ['ebook.html', 'img/step-ebook.jpg', 'The free e-book, Luxury Leases, Real Profits', 'Start free', 'Download the e-book and learn the 9 secrets top earners use to build their rental businesses.', 'Get the Free E-Book'],
+    ['courses.html', 'img/step-courses.jpg', 'All nine courses on a shelf', 'Learn the system', 'Nine courses covering everything from your first lease to scaling a rental empire. In order, step by step.', 'Browse the Courses'],
+    ['club.html', 'img/step-club.jpg', 'The Elite Leasing Club', 'Go all in', 'The Elite Leasing Club: every course, weekly live coaching, and a community of agents actually closing deals.', 'Join the Club'],
+  ].map(([href, img, alt, t, p, more], i) => `<a class="hx-step" href="${href}" data-cursor="View">
+        <figure><img src="${img}" alt="${alt}" width="1200" height="751" loading="lazy"></figure>
+        <div class="hx-step-body"><div class="hx-step-no">Step 0${i + 1}</div><h3>${t}</h3><p class="hx-step-txt">${p}</p><span class="hx-more">${more} &rarr;</span></div>
+      </a>`).join('\n      ');
+
+  const body = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap">
+<div class="hx-cursor" aria-hidden="true"><span class="hx-cursor-disc"></span><span class="hx-cursor-label"></span></div>
+<header class="hx-hero">
+  <div class="hx-hero-pin">
+    <figure class="hx-shot"><div class="hx-shot-clip"><div class="hx-shot-par"><div class="hx-shot-img"><img src="${C.images.heroPhoto}" alt="Matt Friedman, founder of ${C.brand.name}" width="1200" height="1600" fetchpriority="high"></div></div></div></figure>
+    <div class="hx-copy">
       <div class="eyebrow">${h.eyebrow}</div>
-      <h1 style="font-size:clamp(40px,5.2vw,64px);margin-bottom:24px">${highlight(h.heroHeadline, h.heroHighlight)}</h1>
-      <p style="font-size:19px;color:var(--espresso-soft);max-width:560px;margin-bottom:34px">${h.heroSub}</p>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:52px">
-        <a href="club.html" class="btn btn-gold">Join the Elite Leasing Club</a>
-        <a href="ebook.html" class="btn btn-ghost">Get the Free E-Book</a>
+      <h1>${highlight(h.heroHeadline, h.heroHighlight)}</h1>
+      <p class="hx-sub">${h.heroSub}</p>
+      <div class="hx-cta">
+        <span class="hx-mag"><a href="club.html" class="btn btn-gold">Join the Elite Leasing Club</a></span>
+        <span class="hx-mag"><a href="ebook.html" class="btn btn-ghost">Get the Free E-Book</a></span>
       </div>
-      <style>@media (max-width:600px){.hero-stats{display:none}}</style>
-      <div class="stats hero-stats">
-        <div class="stat"><div class="num">${h.stat1Num}</div><div class="lbl">${h.stat1Label}</div></div>
-        <div class="stat"><div class="num">${h.stat2Num}</div><div class="lbl">${h.stat2Label}</div></div>
-      </div>
+      <dl class="hx-stats">
+        <div><dt>${h.stat1Num}</dt><dd>${h.stat1Label}</dd></div>
+        <div><dt>${h.stat2Num}</dt><dd>${h.stat2Label}</dd></div>
+      </dl>
     </div>
   </div>
 </header>
-<hr class="horizon">
-<section class="band">
-  <div class="glow"></div>
-  <div class="wrap home-band-grid">
-    <div class="rv home-band-big">${h.problemBig}</div>
-    <div class="rv">
-      <h2>${h.problemHeadline}</h2>
-      <p>${h.problemBody}</p>
+<div class="hx-marquee" aria-label="${C.brand.name} at a glance">
+  <div class="hx-marquee-track"><ul>${stripItems}</ul><ul aria-hidden="true">${stripItems}</ul></div>
+</div>
+<section class="hx-band">
+  <div class="hx-band-pin">
+    <div class="hx-glow" aria-hidden="true"></div>
+    <div class="hx-band-grid">
+      <p class="hx-big" aria-label="${h.problemBig}"><span class="hx-count" data-to="${big[1]}" aria-hidden="true">${big[1]}</span><span aria-hidden="true">${big[2]}</span></p>
+      <div>
+        <h2>${h.problemHeadline}</h2>
+        <p class="hx-band-body">${h.problemBody}</p>
+      </div>
     </div>
   </div>
 </section>
-<section class="section">
-  <div class="wrap">
-    <div class="section-head rv"><div class="eyebrow">The Model</div><h2>Why agents across the country are switching to luxury leasing</h2></div>
-    <div class="cards3">
-      <div class="card rv"><div class="tick">1</div><h3 style="font-size:22px;margin-bottom:12px">Faster commissions, no waiting</h3><p style="color:var(--espresso-soft);font-size:16px">Sales agents wait months to close one deal. Rental agents close multiple deals a week. Get paid faster, and more consistently.</p></div>
-      <div class="card rv"><div class="tick">2</div><h3 style="font-size:22px;margin-bottom:12px">Clients who are ready to move</h3><p style="color:var(--espresso-soft);font-size:16px">Rental clients aren't browsing. They have a move-in date, a budget, and a decision to make. Fewer tire kickers, more closed deals.</p></div>
-      <div class="card rv"><div class="tick">3</div><h3 style="font-size:22px;margin-bottom:12px">A market most agents overlook</h3><p style="color:var(--espresso-soft);font-size:16px">Everyone fights over the same sales listings. Luxury rentals are high volume and high demand, and most agents don't even know the opportunity exists.</p></div>
+<section class="hx-model">
+  <div class="hx-head"><div class="eyebrow">The Model</div><h2>Why agents across the country are switching to luxury leasing</h2></div>
+  <div class="hx-reasons-wrap">
+    <span class="hx-line" aria-hidden="true"></span>
+    <ol class="hx-reasons">
+      ${reasons}
+    </ol>
+  </div>
+</section>
+<section class="hx-path">
+  <div class="hx-path-in">
+    <div class="hx-head"><div class="eyebrow">The Path</div><h2>Your path to a real luxury rental business</h2></div>
+    <div class="hx-rail" id="hxRail" tabindex="0" aria-label="Three steps, swipe or use the arrows">
+      ${pathSteps}
+    </div>
+    <div class="hx-rail-nav">
+      <button type="button" id="hxPrev" aria-label="Previous step">${arrowL}</button>
+      <span id="hxPos">01 / 03</span>
+      <button type="button" id="hxNext" aria-label="Next step">${arrowR}</button>
     </div>
   </div>
 </section>
-<hr class="horizon">
-<section class="section" style="background:var(--cream)">
-  <div class="wrap">
-    <div class="section-head rv"><div class="eyebrow">The Path</div><h2>Your path to a real luxury rental business</h2></div>
-    <div class="cards3">
-      <div class="card rv step-card"><div class="step-card-img"><img src="${C.images.ebookCover}" alt="E-book" style="max-height:100%"></div><div class="step-card-body"><div class="step-no-label">STEP 01</div><h3 style="font-size:23px;margin-bottom:10px">Start free</h3><p style="color:var(--espresso-soft);font-size:15.5px;margin-bottom:18px">Download the e-book and learn the 9 secrets top earners use to build their rental businesses.</p><a href="ebook.html" style="color:var(--gold);font-weight:600;font-size:15px">Get the Free E-Book &rarr;</a></div></div>
-      <div class="card rv step-card"><div class="step-card-img"><img src="img/courses-lineup.png" alt="All nine courses" style="max-height:100%"></div><div class="step-card-body"><div class="step-no-label">STEP 02</div><h3 style="font-size:23px;margin-bottom:10px">Learn the system</h3><p style="color:var(--espresso-soft);font-size:15.5px;margin-bottom:18px">Nine courses covering everything from your first lease to scaling a rental empire. In order, step by step.</p><a href="courses.html" style="color:var(--gold);font-weight:600;font-size:15px">Browse the Courses &rarr;</a></div></div>
-      <div class="card rv step-card"><div class="step-card-img"><img src="img/club-image.png" alt="Club" style="max-height:100%"></div><div class="step-card-body"><div class="step-no-label">STEP 03</div><h3 style="font-size:23px;margin-bottom:10px">Go all in</h3><p style="color:var(--espresso-soft);font-size:15.5px;margin-bottom:18px">The Elite Leasing Club: every course, weekly live coaching, and a community of agents actually closing deals.</p><a href="club.html" style="color:var(--gold);font-weight:600;font-size:15px">Join the Club &rarr;</a></div></div>
-    </div>
+<section class="hx-final">
+  <div class="hx-glow" aria-hidden="true"></div>
+  <div class="hx-final-in">
+    <h2>${h.finalHeadline}</h2>
+    <p class="hx-final-sub">${h.finalSub}</p>
+    <span class="hx-mag"><a href="club.html" class="btn btn-gold">Join the Elite Leasing Club</a></span>
+    <p class="hx-micro">Not ready yet? <a href="ebook.html">Start with the free e-book.</a></p>
   </div>
 </section>
-<section class="final">
-  <div class="glow"></div>
-  <div class="wrap">
-    <h2 class="rv">${h.finalHeadline}</h2>
-    <p class="rv">${h.finalSub}</p>
-    <a href="club.html" class="btn btn-gold rv" style="font-size:17px;padding:16px 38px">Join the Elite Leasing Club</a>
-    <div class="micro rv">Not ready yet? <a href="ebook.html">Start with the free e-book.</a></div>
-  </div>
-</section>`;
+<script defer src="js/gsap.min.js"></script>
+<script defer src="js/ScrollTrigger.min.js"></script>
+<script defer src="js/lenis.min.js"></script>
+<script defer src="js/home.js"></script>`;
   write('index.html', page(`${C.brand.name} | Build a Luxury Rental Business`, body + ldjson({
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -328,7 +357,7 @@ function buildHome() {
     "email": C.brand.contactEmail,
     "founder": { "@type": "Person", "name": "Matt Friedman", "url": "https://mattyv3rse.com" },
     "address": { "@type": "PostalAddress", "streetAddress": "1 E Erie St", "addressLocality": "Chicago", "addressRegion": "IL", "addressCountry": "US" }
-  }), CSS_HOME));
+  }), CSS_HOME + '\n' + CSS_HOME_SCROLL));
 }
 
 // ---------- CLUB ----------
@@ -1194,6 +1223,7 @@ console.log('Building Luxury Leasing Academy site...');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 copyDir(path.join(ROOT, 'img'), path.join(OUT, 'img'));
+copyDir(path.join(ROOT, 'js'), path.join(OUT, 'js'));   // homepage motion: gsap, ScrollTrigger, lenis, home.js
 buildHome();
 buildClub();
 buildCourses();

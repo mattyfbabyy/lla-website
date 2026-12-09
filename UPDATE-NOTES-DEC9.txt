@@ -1,0 +1,24 @@
+LLA HOMEPAGE: SCROLL-DRIVEN VERSION - December 9, 2026
+
+What changed
+- The homepage (index) is rebuilt as a scroll-driven page. No other page changed.
+- All homepage copy still comes from content.json ("home"), same fields as before.
+
+New files
+- templates_css_home_scroll.css   home-only styles (every class starts with hx-)
+- js/home.js                      the homepage motion
+- js/gsap.min.js, js/ScrollTrigger.min.js, js/lenis.min.js   the libraries it uses, hosted on the site
+- img/step-ebook.jpg, img/step-courses.jpg, img/step-club.jpg   the three "Path" images
+
+Editing
+- Headline, sub, stats, the 90% line and paragraph, final headline: content.json > "home"
+- The moving strip shows the two stats plus the lines in content.json > "home" > "marquee"
+- The three reasons and the three steps live in build.js > buildHome()
+
+How it behaves
+- Phone: nothing pins. The arch opens, the number counts, the words light as you scroll. Steps swipe sideways.
+- Desktop: the hero and the 90% band pin briefly. Cursor, magnetic buttons, glow and card tilt are desktop only.
+- Reduced-motion visitors, or a failed script load, get the same page with everything still.
+
+To go back
+- Revert this commit. The old homepage template is in the Git history.
