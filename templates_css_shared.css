@@ -154,6 +154,8 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
 .club-shot img{width:100%;max-width:620px;height:auto;border-radius:18px;box-shadow:0 26px 60px rgba(42,32,24,.22);outline:1.5px solid rgba(185,137,47,.35);outline-offset:0}
 .book-shot{display:flex;justify-content:center}
 .book-shot img{max-height:480px;width:auto;filter:drop-shadow(0 30px 50px rgba(42,32,24,.25))}
+.hs-grid.hs-even{grid-template-columns:1fr 1fr;gap:56px}
+.book-shot.photo img{max-height:none;width:100%;height:auto;border-radius:18px;filter:none;box-shadow:0 26px 54px rgba(42,32,24,.2)}
 .optform{display:flex;gap:12px;max-width:520px;flex-wrap:wrap}
 .optform input{flex:1;min-width:220px;padding:15px 22px;border-radius:999px;border:1.5px solid rgba(185,137,47,.4);background:var(--white);font-family:inherit;font-size:16px;outline:none;color:var(--espresso)}
 .optform input:focus{border-color:var(--gold)}
@@ -197,6 +199,7 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
   .cards3,.course-grid,.course-grid.two{grid-template-columns:1fr}
   .chero-grid,.hs-grid,.mhero-grid,.tw-grid{grid-template-columns:1fr;gap:44px}
   .hs-grid.img-left{grid-template-columns:1fr;gap:26px}
+  .hs-grid.hs-even{grid-template-columns:1fr;gap:30px}
   .club-hero-left{display:contents}
   .club-shot{order:1}
   .club-hero-right{order:2}

@@ -546,7 +546,7 @@ function buildCourseDetail(c) {
 function buildEbook() {
   const e = C.ebook;
   const body = `<header class="hero-split">
-  <div class="wrap hs-grid">
+  <div class="wrap hs-grid hs-even">
     <div class="rv in">
       <div class="eyebrow">Free E-Book</div>
       <h1>${highlight(e.heroHeadline, e.heroHighlight)}</h1>
@@ -554,7 +554,7 @@ function buildEbook() {
       <form class="optform optform-stack optform-left" data-optin><input type="text" name="firstname" placeholder="First name" required><input type="email" placeholder="Your best email" required><button class="btn btn-gold" type="submit">${e.formButton}</button></form>
       <div class="form-micro">Delivered instantly. No spam, unsubscribe anytime.</div>
     </div>
-    <div class="book-shot rv in"><img src="${C.images.ebookCover}" alt="E-book"></div>
+    <div class="book-shot photo rv in"><img src="${C.images.ebookHero || C.images.ebookCover}" alt="The free e-book, Luxury Leases, Real Profits" width="1200" height="751"></div>
   </div>
 </header>
 <hr class="horizon">
