@@ -462,7 +462,7 @@ function buildClub() {
 // ---------- COURSES CATALOG ----------
 function buildCourses() {
   const ccard = c => `<a class="ccard rv" href="${c.slug}.html"><div class="ccard-img"><img src="img/c${c.n}-mockup.png" alt="${c.title}" loading="lazy"></div><div class="ccard-body"><div class="ccard-meta"><b>Course ${c.n}</b> &middot; ${c.level} &middot; ${c.lessons} lessons</div><h3>${c.title}</h3><p>${c.promise}</p><div class="ccard-foot">${PRICE(c.price)}<span class="ccard-cta">Learn More &rarr;</span></div></div></a>`;
-  const roadmap = PHASES.map(p => `<li><a class="rm-step rv" href="#phase-${p.n}"><span class="rm-no">${p.n}</span><span class="rm-kicker">Phase ${p.n}</span><strong class="rm-name">${p.name}</strong><span class="rm-out">${p.outcome}</span><span class="rm-range">${p.range} &darr;</span></a></li>`).join('');
+  const roadmap = PHASES.map(p => `<li><a class="rm-step rv" href="#phase-${p.n}"><span class="rm-no">${p.n}<i aria-hidden="true">${p.n}</i></span><span class="rm-kicker">Phase ${p.n}</span><strong class="rm-name">${p.name}</strong><span class="rm-out">${p.outcome}</span><span class="rm-range">${p.range} &darr;</span></a></li>`).join('');
   const phases = PHASES.map(p => {
     const cards = p.idxs.map(i => ccard(COURSES[i])).join('');
     return `<section class="phase" id="phase-${p.n}" aria-labelledby="phase-${p.n}-title"><div class="phase-head rv"><span>Phase ${p.n}</span><h2 id="phase-${p.n}-title">${p.name}</h2><em>${p.range}</em></div><div class="course-grid ${p.idxs.length===3?'':'two'}">${cards}</div></section>`;
@@ -480,7 +480,7 @@ function buildCourses() {
 </header>
 <section class="section" style="padding-top:30px">
   <div class="wrap">
-    <ol class="roadmap" aria-label="The three phases">${roadmap}</ol>
+    <div class="roadmap-wrap"><span class="rm-line" aria-hidden="true"></span><ol class="roadmap" aria-label="The three phases">${roadmap}</ol></div>
     <div class="club-banner rv"><div><strong>Want all nine?</strong><p>Club members get every course, weekly coaching, and the full deliverables vault for ${PRICE(C.pricing.clubMonthly)}/month.</p></div><a href="club.html" class="btn btn-gold">See the Club &rarr;</a></div>
     ${phases}
   </div>
@@ -492,7 +492,10 @@ function buildCourses() {
     <p class="rv">The Club includes all nine courses plus weekly live coaching.</p>
     <a href="club.html" class="btn btn-gold rv" style="font-size:17px;padding:16px 38px">Join the Elite Leasing Club</a>
   </div>
-</section>`;
+</section>
+<script defer src="js/gsap.min.js"></script>
+<script defer src="js/ScrollTrigger.min.js"></script>
+<script defer src="js/courses.js"></script>`;
   write('courses.html', page(`Courses | ${C.brand.name}`, body, CSS_SHARED, { desc: 'Nine courses in three phases: Launch, Pipeline, and Brand and Scale. The complete luxury leasing curriculum, taken in order.' }));
 }
 

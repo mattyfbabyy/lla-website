@@ -80,10 +80,13 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
 @media (prefers-reduced-motion:reduce){.club-banner{animation:none}}
 .club-banner strong{color:var(--gold-bright);font-family:'Fraunces',serif;font-size:20px;font-weight:600}
 .club-banner p{color:#CBBFAE;font-size:15.5px;margin-top:4px}
-.roadmap{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-bottom:56px}
+.roadmap-wrap{position:relative;margin-bottom:56px}
+.roadmap{position:relative;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
 .roadmap li{position:relative}
-.roadmap li::before{content:"";position:absolute;top:23px;left:46px;right:-34px;height:1.5px;background:rgba(185,137,47,.45)}
-.roadmap li:last-child::before{right:0;background:linear-gradient(90deg,rgba(185,137,47,.45),transparent)}
+.roadmap-wrap::before,.rm-line{content:"";position:absolute;left:23px;right:calc(33.333% - 45.7px);top:22px;height:2px}
+.roadmap-wrap::before{background:rgba(185,137,47,.22)}
+.rm-line{background:linear-gradient(90deg,var(--gold),var(--amber));transform-origin:0 50%;transform:scaleX(0)}
+.rm-no i{position:absolute;inset:-1.5px;border-radius:50%;background:linear-gradient(120deg,var(--gold),var(--gold-bright));display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;opacity:0}
 .rm-step{display:block;color:var(--espresso)}
 .rm-no{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);background:var(--ivory);color:var(--gold);font-family:'Fraunces',serif;font-size:20px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;transition:background .25s,color .25s}
 .rm-step:hover .rm-no{background:var(--gold);color:#fff}
@@ -230,10 +233,12 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
   .foot-bottom{flex-direction:column;gap:6px}
   .club-banner{padding:22px 22px}
   .ccard-img img{height:230px}
-  .roadmap{grid-template-columns:1fr;gap:30px;margin-bottom:44px}
+  .roadmap-wrap{margin-bottom:44px}
+  .roadmap{grid-template-columns:1fr;gap:30px}
   .roadmap li{padding-left:66px}
-  .roadmap li::before{top:46px;bottom:-30px;left:22.5px;right:auto;width:1.5px;height:auto}
-  .roadmap li:last-child::before{display:none}
+  .roadmap-wrap::before,.rm-line{left:22px;right:auto;top:23px;bottom:0;width:2px;height:auto}
+  .rm-line{background:linear-gradient(180deg,var(--gold),var(--amber));transform-origin:50% 0;transform:scaleY(0)}
+  .roadmap li:last-child::after{content:"";position:absolute;left:0;top:46px;bottom:0;width:46px;background:var(--ivory)}
   .rm-no{position:absolute;left:-66px;top:0;margin:0}
   .rm-step{position:relative}
   .rm-name{font-size:24px}
