@@ -3,7 +3,7 @@
 //  Generates the complete site into /public from content.json
 //  EDIT content.json, NOT this file.
 // ============================================================
-const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, COURSES, PHASES } = require('./build-data.js');
+const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, CSS_COURSE, COURSES, PHASES } = require('./build-data.js');
 
 const PRICE = s => `<span class="price-ph">${s}</span>`;
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -514,39 +514,88 @@ const MODULE_DESC = {
 };
 
 function buildCourseDetail(c) {
-  const dels = c.deliverables.length ? c.deliverables.map(d => `<span class="dpill">${d}</span>`).join('') : '<p class="soon">Deliverables for this course are being finalized and will be included at launch.</p>';
+  const enroll = C.links.courseCheckout['c' + c.n];
+  const phase = PHASES.find(p => p.idxs.includes(c.n - 1)) || PHASES[0];
+  const two = n => String(n).padStart(2, '0');
   const mdesc = MODULE_DESC[c.n] || [];
-  const mods = c.modules.map((m, i) => {
-    const d = mdesc[i] ? `<div class="modcard-body">${mdesc[i]}</div>` : '';
-    return `<details class="modcard"><summary class="modcard-head"><span class="modcard-name">${m}</span><span class="modcard-chev" aria-hidden="true">+</span></summary>${d}</details>`;
-  }).join('');
+  const mods = c.modules.map((m, i) => `<li class="cx-mod"><span class="cx-tick">${two(i + 1)}<i aria-hidden="true">${two(i + 1)}</i></span><h3>${m}</h3>${mdesc[i] ? `<p>${mdesc[i]}</p>` : ''}</li>`).join('\n          ');
   const whos = c.who.map(w => `<li>${w}</li>`).join('');
-  const dcount = c.deliverables.length ? `${c.deliverables.length} done-for-you tools included` : "Toolkit in production";
-  const body = `<header class="chero">
-  <div class="wrap chero-grid">
-    <div class="chero-img rv in"><img src="img/c${c.n}-mockup.png" alt="${c.title} course box"></div>
-    <div class="rv in">
-      <div class="cmeta"><span class="badge">Course ${c.n}</span><span class="badge">${c.level}</span><span class="badge">${c.lessons} lessons</span></div>
+  const tools = c.deliverables.map(d => `<li>${d}</li>`).join('');
+  const kit = c.deliverables.length
+    ? `<div class="rv"><div class="cx-kit-num" data-to="${c.deliverables.length}">${c.deliverables.length}</div><div class="cx-kit-label">Done-for-you tools</div></div>
+      <div><div class="eyebrow rv">The Toolkit</div><h2 class="rv">Your deliverables</h2><p class="rv">These aren't worksheets for the sake of worksheets; they're the actual systems used in the field.</p><ul class="cx-tools">${tools}</ul></div>`
+    : `<div></div><div><div class="eyebrow rv">The Toolkit</div><h2 class="rv">Your deliverables</h2><p class="rv">Deliverables for this course are being finalized and will be included at launch.</p></div>`;
+  // The nine courses in their three phases, with this one marked.
+  const rail = PHASES.map(p => `<div><div class="cx-rail-label">Phase ${p.n} <b>${p.name}</b></div><div class="cx-dots">${p.idxs.map(i => { const k = COURSES[i]; const label = `Course ${k.n}: ${k.title}`; return `<a class="cx-dot${k.n === c.n ? ' on' : ''}" href="${k.slug}.html" title="${attr(label)}" aria-label="${attr(label)}"${k.n === c.n ? ' aria-current="page"' : ''}>${k.n}</a>`; }).join('')}</div></div>`).join('\n      ');
+  const nx = COURSES[c.n];        // the next course (COURSES is zero-based, c.n is one-based)
+  const pv = COURSES[c.n - 2];    // the previous course
+  const up = nx
+    ? `<a class="cx-up rv" href="${nx.slug}.html"><div class="cx-up-art"><img class="box" src="img/c${nx.n}-box.webp" alt="${attr(nx.title)} course box" loading="lazy"></div><div class="cx-up-body"><div class="cx-up-kicker">Up next &middot; Course ${nx.n}</div><h3>${nx.title}</h3><p>${nx.promise}</p><span class="cx-up-more">View the course &rarr;</span></div></a>`
+    : `<a class="cx-up rv" href="club.html"><div class="cx-up-art"><img class="photo" src="img/step-club.jpg" alt="The Elite Leasing Club" loading="lazy"></div><div class="cx-up-body"><div class="cx-up-kicker">Go all in</div><h3>The Elite Leasing Club</h3><p>${C.home.finalSub}</p><span class="cx-up-more">${C.nav.joinButton} &rarr;</span></div></a>`;
+  const prev = pv ? `<a class="cx-prev" href="${pv.slug}.html">&larr; Previous: <b>Course ${pv.n}, ${pv.title}</b></a>` : '';
+  const body = `<header class="cx-hero">
+  <div class="wrap cx-hero-grid">
+    <figure class="cx-stage"><div class="cx-box"><img src="img/c${c.n}-box.webp" alt="${attr(c.title)} course box" fetchpriority="high"></div></figure>
+    <div>
+      <div class="cx-crumb"><a href="courses.html#phase-${phase.n}">Phase ${phase.n}: ${phase.name}</a><i aria-hidden="true"></i><span>Course ${c.n} of ${COURSES.length}</span><i class="cx-lvl" aria-hidden="true"></i><span class="cx-lvl">${c.level}</span></div>
       <h1>${c.title}</h1>
-      <p class="promise">${c.promise}</p>
-      <div class="cprice"><a href="${C.links.courseCheckout['c'+c.n]}" class="btn btn-gold" style="font-size:16.5px;padding:15px 34px">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a><span class="alt">Or get all 9 courses in <a href="club.html">the Club</a> for ${PRICE(C.pricing.clubMonthly)}/mo</span></div>
+      <p class="cx-promise">${c.promise}</p>
+      <div class="cx-buy"><a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a><span class="alt">Or get all 9 courses in <a href="club.html">the Club</a> for ${PRICE(C.pricing.clubMonthly)}/mo</span></div>
+      <dl class="cx-stats">
+        <div><dt>${c.lessons}</dt><dd>Lessons</dd></div>
+        <div><dt>${c.modules.length}</dt><dd>Modules</dd></div>
+        <div><dt>${c.deliverables.length}</dt><dd>Tools</dd></div>
+      </dl>
     </div>
   </div>
 </header>
-<hr class="horizon">
-<section class="section" style="padding-bottom:50px"><div class="wrap"><div class="section-head rv"><div class="eyebrow">Who This Is For</div><h2>This course is built for you if</h2></div><ul class="bullets rv" style="max-width:700px">${whos}</ul></div></section>
-<section class="section" style="padding:50px 0"><div class="wrap"><div class="section-head rv"><div class="eyebrow">The Curriculum</div><h2>What you'll learn</h2><p>${c.modules.length} modules, ${c.lessons} lessons. Slide-based video lessons you can take at your own pace. Tap any module to see what it covers.</p></div><div class="modlist rv">${mods}</div></div></section>
-<section class="section" style="padding-top:50px"><div class="wrap"><div class="section-head rv"><div class="eyebrow">The Toolkit</div><h2>Your deliverables</h2><p>${dcount}. These aren't worksheets for the sake of worksheets; they're the actual systems used in the field.</p></div><div class="dgrid rv">${dels}</div></div></section>
+<section class="cx-who">
+  <div class="wrap cx-split">
+    <div class="rv"><div class="eyebrow">Who This Is For</div><h2>This course is built for you if</h2></div>
+    <ul class="cx-who-list">${whos}</ul>
+  </div>
+</section>
+<section class="cx-cur">
+  <div class="wrap cx-split">
+    <div class="cx-side rv"><div class="eyebrow">The Curriculum</div><h2>What you'll learn</h2><p>${c.modules.length} modules, ${c.lessons} lessons. Slide-based video lessons you can take at your own pace.</p><a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a></div>
+    <div class="cx-mods-wrap">
+      <span class="cx-mod-line" aria-hidden="true"></span>
+      <ol class="cx-mods">
+          ${mods}
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="cx-kit">
+  <div class="cx-kit-glow"></div>
+  <div class="wrap cx-split">
+      ${kit}
+  </div>
+</section>
+<section class="cx-fit">
+  <div class="wrap">
+    <div class="cx-fit-head rv"><div class="eyebrow">The System</div><h2>Where this course fits</h2><p style="color:var(--espresso-soft);font-size:18px;margin-top:16px">Course ${c.n} of ${COURSES.length}, in Phase ${phase.n}: ${phase.name}. ${phase.outcome}</p></div>
+    <div class="cx-rail rv">
+      ${rail}
+    </div>
+    ${up}
+    ${prev}
+  </div>
+</section>
 <section class="final">
   <div class="glow"></div>
   <div class="wrap">
     <h2 class="rv">Take this course. Or take everything.</h2>
     <p class="rv">This course: ${PRICE(c.price)} one-time. Every course plus weekly coaching: ${PRICE(C.pricing.clubMonthly)}/month.</p>
-    <div class="final-btns rv"><a href="${C.links.courseCheckout['c'+c.n]}" class="btn btn-gold">Enroll in ${c.title}</a><a href="club.html" class="btn btn-ghost" style="border-color:var(--gold-bright);color:var(--gold-bright)">Join the Club</a></div>
+    <div class="final-btns rv"><a href="${enroll}" class="btn btn-gold">Enroll in ${c.title}</a><a href="club.html" class="btn btn-ghost" style="border-color:var(--gold-bright);color:var(--gold-bright)">Join the Club</a></div>
   </div>
-</section>`;
-  write(`${c.slug}.html`, page(`${c.title} | ${C.brand.name}`, body, CSS_SHARED));
+</section>
+<script defer src="js/gsap.min.js"></script>
+<script defer src="js/ScrollTrigger.min.js"></script>
+<script defer src="js/course.js"></script>`;
+  write(`${c.slug}.html`, page(`${c.title} | ${C.brand.name}`, body, CSS_SHARED + '\n' + CSS_COURSE));
 }
+
 
 // ---------- EBOOK ----------
 function buildEbook() {

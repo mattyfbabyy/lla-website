@@ -13,6 +13,7 @@ const CSS_SHARED = fs.readFileSync(path.join(ROOT, 'templates_css_shared.css'), 
 const CSS_HOME = fs.readFileSync(path.join(ROOT, 'templates_css_home.css'), 'utf8');
 // Home only: the scroll-driven homepage styles (classes start with hx-)
 const CSS_HOME_SCROLL = fs.readFileSync(path.join(ROOT, 'templates_css_home_scroll.css'), 'utf8');
+const CSS_COURSE = fs.readFileSync(path.join(ROOT, 'templates_css_course.css'), 'utf8');
 
 // ---- Course data (structural; rarely changes, lives here not in content.json) ----
 const COURSES = [
@@ -72,4 +73,4 @@ const PHASES = [
   outcome:"Build a brand that brings clients to you, then the systems and team behind a real business."},
 ];
 
-module.exports = { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, COURSES, PHASES };
+module.exports = { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, CSS_COURSE, COURSES, PHASES };
