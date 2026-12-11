@@ -467,12 +467,15 @@ function buildCourses() {
     const cards = p.idxs.map(i => ccard(COURSES[i])).join('');
     return `<section class="phase" id="phase-${p.n}" aria-labelledby="phase-${p.n}-title"><div class="phase-head rv"><span>Phase ${p.n}</span><h2 id="phase-${p.n}-title">${p.name}</h2><em>${p.range}</em></div><div class="course-grid ${p.idxs.length===3?'':'two'}">${cards}</div></section>`;
   }).join('');
-  const body = `<header class="hero-split" style="padding:84px 0 34px">
-  <div class="wrap">
-    <div class="eyebrow rv in">The Curriculum</div>
-    <style>@media (max-width:600px){.ch-h1 em{display:block}}</style>
-    <h1 class="rv in ch-h1" style="font-size:clamp(38px,5vw,58px);margin-bottom:18px">Three phases. <em style="font-style:italic;color:var(--gold)">One system.</em></h1>
-    <p class="rv in" style="font-size:19px;color:var(--espresso-soft);max-width:620px">Nine courses, taken in order, from your first lease to a scaled rental business.</p>
+  const body = `<header class="hero-split ch-hero">
+  <div class="wrap hs-grid hs-even">
+    <div>
+      <div class="eyebrow rv in">The Curriculum</div>
+      <style>.ch-hero{padding:84px 0 34px}.ch-h1 em{white-space:nowrap}@media (max-width:900px){.ch-hero{padding:48px 0 30px}}@media (max-width:600px){.ch-h1 em{display:block}}</style>
+      <h1 class="rv in ch-h1" style="font-size:clamp(38px,5vw,58px);margin-bottom:18px">Three phases. <em style="font-style:italic;color:var(--gold)">One system.</em></h1>
+      <p class="rv in" style="font-size:19px;color:var(--espresso-soft);max-width:620px">Nine courses, taken in order, from your first lease to a scaled rental business.</p>
+    </div>
+    <div class="book-shot photo rv in"><img src="${C.images.coursesHero || 'img/step-courses.jpg'}" alt="The nine Luxury Leasing Academy courses on a shelf" width="1200" height="751"></div>
   </div>
 </header>
 <section class="section" style="padding-top:30px">
