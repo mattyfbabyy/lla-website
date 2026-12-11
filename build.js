@@ -3,7 +3,7 @@
 //  Generates the complete site into /public from content.json
 //  EDIT content.json, NOT this file.
 // ============================================================
-const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, CSS_COURSE, CSS_CLUB, COURSES, PHASES } = require('./build-data.js');
+const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, CSS_COURSE, CSS_CLUB, CSS_CLUB_FAMILY, COURSES, PHASES } = require('./build-data.js');
 
 const PRICE = s => `<span class="price-ph">${s}</span>`;
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -484,31 +484,72 @@ function buildClub() {
 }
 
 // ---------- COURSES CATALOG ----------
+// Wears the Club page's look: same dark hero, moving strip, open rows and dark band (kx- styles),
+// plus the few extras in templates_css_club_family.css (kf-).
 function buildCourses() {
-  const ccard = c => `<a class="ccard rv" href="${c.slug}.html"><div class="ccard-img"><img src="img/c${c.n}-mockup.png" alt="${c.title}" loading="lazy"></div><div class="ccard-body"><div class="ccard-meta"><b>Course ${c.n}</b> &middot; ${c.level} &middot; ${c.lessons} lessons</div><h3>${c.title}</h3><p>${c.promise}</p><div class="ccard-foot">${PRICE(c.price)}<span class="ccard-cta">Learn More &rarr;</span></div></div></a>`;
-  const roadmap = PHASES.map(p => `<li><a class="rm-step rv" href="#phase-${p.n}"><span class="rm-no">${p.n}<i aria-hidden="true">${p.n}</i></span><span class="rm-kicker">Phase ${p.n}</span><strong class="rm-name">${p.name}</strong><span class="rm-out">${p.outcome}</span><span class="rm-range">${p.range} &darr;</span></a></li>`).join('');
-  const phases = PHASES.map(p => {
-    const cards = p.idxs.map(i => ccard(COURSES[i])).join('');
-    return `<section class="phase" id="phase-${p.n}" aria-labelledby="phase-${p.n}-title"><div class="phase-head rv"><span>Phase ${p.n}</span><h2 id="phase-${p.n}-title">${p.name}</h2><em>${p.range}</em></div><div class="course-grid ${p.idxs.length===3?'':'two'}">${cards}</div></section>`;
-  }).join('');
-  const body = `<header class="hero-split ch-hero">
-  <div class="wrap hs-grid hs-even">
-    <div>
-      <div class="eyebrow rv in">The Curriculum</div>
-      <style>.ch-hero{padding:84px 0 34px}.ch-h1 em{white-space:nowrap}@media (max-width:900px){.ch-hero{padding:48px 0 30px}}@media (max-width:600px){.ch-h1 em{display:block}}</style>
-      <h1 class="rv in ch-h1" style="font-size:clamp(38px,5vw,58px);margin-bottom:18px">Three phases. <em style="font-style:italic;color:var(--gold)">One system.</em></h1>
-      <p class="rv in" style="font-size:19px;color:var(--espresso-soft);max-width:620px">Nine courses, taken in order, from your first lease to a scaled rental business.</p>
+  const two = n => String(n).padStart(2, '0');
+  const club = `${PRICE(C.pricing.clubMonthly)}`;
+  const lessons = COURSES.reduce((t, c) => t + c.lessons, 0);
+  // One open row per course. The whole row is the link to that course's page.
+  const row = c => `<li class="kx-val"><span class="kx-tick">${two(c.n)}<i aria-hidden="true">${two(c.n)}</i></span><a class="kf-course" href="${c.slug}.html"><h3>${c.title}</h3><div class="kf-course-meta"><span>${c.level}</span><i aria-hidden="true"> &middot; </i><span>${c.lessons} lessons</span></div><p>${c.promise}</p><div class="kf-course-foot">${PRICE(c.price)}<span>Learn More &rarr;</span></div><img src="img/c${c.n}-box.webp" alt="${c.title} course box" width="679" height="1000" loading="lazy"></a></li>`;
+  const phase = p => `<section class="kf-phase${p.n % 2 ? '' : ' alt'}" id="phase-${p.n}" aria-labelledby="phase-${p.n}-title">
+  <div class="wrap kx-split">
+    <div class="kx-side rv">
+      <div class="eyebrow">Phase ${p.n}</div>
+      <h2 id="phase-${p.n}-title">${p.name}</h2>
+      <p class="kf-phase-out">${p.outcome}</p>
+      <div class="kf-phase-range">${p.range}</div>
     </div>
-    <div class="book-shot photo rv in"><img src="${C.images.coursesHero || 'img/step-courses.jpg'}" alt="The nine Luxury Leasing Academy courses on a shelf" width="1200" height="751"></div>
+    <div class="kx-vals-wrap">
+      <span class="kx-val-line" aria-hidden="true"></span>
+      <ol class="kx-vals" start="${COURSES[p.idxs[0]].n}">
+        ${p.idxs.map(i => row(COURSES[i])).join('\n        ')}
+      </ol>
+    </div>
+  </div>
+</section>`;
+  const strip = [...PHASES.map(p => p.name), 'Nine courses', 'One system'].map(t => `<li>${t}</li>`).join('');
+  // "Want all nine?" sits between Phase 2 and Phase 3, as the Club page's dark band.
+  const wantAll = `<section class="kx-math">
+  <div class="kx-math-glow"></div>
+  <div class="wrap kx-split">
+    <div>
+      <div class="eyebrow rv">${C.club.eyebrow}</div>
+      <h2 class="rv">Want all nine?</h2>
+      <p class="kx-math-close">Club members get every course, weekly coaching, and the full deliverables vault for <strong>${club}/month</strong>.</p>
+      <a href="club.html" class="btn btn-gold rv">See the Club &rarr;</a>
+    </div>
+    <div class="kx-figs rv">
+      <div><div class="kx-fig-num">${PRICE(C.pricing.coursesValue)}</div><div class="kx-fig-lbl">All nine courses, bought one by one</div></div>
+      <div class="kx-vs">vs</div>
+      <div><div class="kx-fig-num">${club}</div><div class="kx-fig-lbl">Per month in the Club</div></div>
+    </div>
+  </div>
+</section>`;
+  const body = `<header class="kx-hero">
+  <div class="kx-hero-glow"></div>
+  <div class="kx-hero-in">
+    <div class="kx-copy">
+      <div class="eyebrow">The Curriculum</div>
+      <h1>Three phases.<br><em>One system.</em></h1>
+      <p class="kx-sub">Nine courses, taken in order, from your first lease to a scaled rental business.</p>
+      <div class="kx-buy"><a href="#phase-1" class="btn btn-gold">Start with Phase 1</a><span class="micro">Or get all 9 courses in <a href="club.html">the Club</a> for ${club}/mo</span></div>
+      <dl class="kx-stats">
+        <div><dt>${PHASES.length}</dt><dd>Phases</dd></div>
+        <div><dt>${COURSES.length}</dt><dd>Courses</dd></div>
+        <div><dt>${Math.floor(lessons / 100) * 100}+</dt><dd>Lessons</dd></div>
+      </dl>
+    </div>
+    <figure class="kx-shot"><img src="${C.images.coursesHero || 'img/step-courses.jpg'}" alt="The nine Luxury Leasing Academy courses on a shelf" width="1200" height="751" fetchpriority="high"></figure>
   </div>
 </header>
-<section class="section" style="padding-top:30px">
-  <div class="wrap">
-    <div class="roadmap-wrap"><span class="rm-line" aria-hidden="true"></span><ol class="roadmap" aria-label="The three phases">${roadmap}</ol></div>
-    <div class="club-banner rv"><div><strong>Want all nine?</strong><p>Club members get every course, weekly coaching, and the full deliverables vault for ${PRICE(C.pricing.clubMonthly)}/month.</p></div><a href="club.html" class="btn btn-gold">See the Club &rarr;</a></div>
-    ${phases}
-  </div>
-</section>
+<div class="kx-marquee" aria-label="The three phases">
+  <div class="kx-marquee-track"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div>
+</div>
+${phase(PHASES[0])}
+${phase(PHASES[1])}
+${wantAll}
+${PHASES.slice(2).map(phase).join('\n')}
 <section class="final">
   <div class="glow"></div>
   <div class="wrap">
@@ -519,8 +560,8 @@ function buildCourses() {
 </section>
 <script defer src="js/gsap.min.js"></script>
 <script defer src="js/ScrollTrigger.min.js"></script>
-<script defer src="js/courses.js"></script>`;
-  write('courses.html', page(`Courses | ${C.brand.name}`, body, CSS_SHARED, { desc: 'Nine courses in three phases: Launch, Pipeline, and Brand and Scale. The complete luxury leasing curriculum, taken in order.' }));
+<script defer src="js/club.js"></script>`;
+  write('courses.html', page(`Courses | ${C.brand.name}`, body, CSS_SHARED + '\n' + CSS_CLUB + '\n' + CSS_CLUB_FAMILY, { desc: 'Nine courses in three phases: Launch, Pipeline, and Brand and Scale. The complete luxury leasing curriculum, taken in order.' }));
 }
 
 // ---------- COURSE DETAIL ----------
@@ -622,25 +663,61 @@ function buildCourseDetail(c) {
 
 
 // ---------- EBOOK ----------
+// Wears the Club page's look (kx- styles) plus the extras in templates_css_club_family.css (kf-).
 function buildEbook() {
   const e = C.ebook;
-  const body = `<header class="hero-split">
-  <div class="wrap hs-grid hs-even">
-    <div class="rv in">
+  const form = cls => `<form class="optform optform-stack${cls}" data-optin><input type="text" name="firstname" placeholder="First name" required><input type="email" placeholder="Your best email" required><button class="btn btn-gold" type="submit">${e.formButton}</button></form>`;
+  const strip = ['9 secrets', 'A 30-minute read', 'Free', 'Delivered instantly'].map(t => `<li>${t}</li>`).join('');
+  const learn = [
+    'Why luxury rentals can outpace sales commissions, especially in your first 1 to 3 years',
+    'The <strong>Power 25</strong> framework for building a network that sends you deals',
+    'The showing strategy that closes leases in the first 90 seconds',
+    'How to build a personal brand that attracts clients without chasing them',
+    'The system and referral engine behind a scalable rental business',
+  ].map(t => `<li>${t}</li>`).join('');
+  const body = `<header class="kx-hero kf-ebook-hero">
+  <div class="kx-hero-glow"></div>
+  <div class="kx-hero-in">
+    <div class="kx-copy">
       <div class="eyebrow">Free E-Book</div>
       <h1>${highlight(e.heroHeadline, e.heroHighlight)}</h1>
-      <p class="sub">${e.heroSub}</p>
-      <form class="optform optform-stack optform-left" data-optin><input type="text" name="firstname" placeholder="First name" required><input type="email" placeholder="Your best email" required><button class="btn btn-gold" type="submit">${e.formButton}</button></form>
+      <p class="kx-sub">${e.heroSub}</p>
+      ${form(' optform-left')}
       <div class="form-micro">Delivered instantly. No spam, unsubscribe anytime.</div>
     </div>
-    <div class="book-shot photo rv in"><img src="${C.images.ebookHero || C.images.ebookCover}" alt="The free e-book, Luxury Leases, Real Profits" width="1200" height="751"></div>
+    <figure class="kx-shot"><img src="${C.images.ebookHero || C.images.ebookCover}" alt="The free e-book, Luxury Leases, Real Profits" width="1200" height="751" fetchpriority="high"></figure>
   </div>
 </header>
-<hr class="horizon">
-<section class="section"><div class="wrap"><div class="section-head rv"><div class="eyebrow">Inside The Book</div><h2>What you'll learn</h2></div><ul class="bullets rv" style="max-width:740px"><li>Why luxury rentals can outpace sales commissions, especially in your first 1 to 3 years</li><li>The <strong>Power 25</strong> framework for building a network that sends you deals</li><li>The showing strategy that closes leases in the first 90 seconds</li><li>How to build a personal brand that attracts clients without chasing them</li><li>The system and referral engine behind a scalable rental business</li></ul></div></section>
-<section class="band"><div class="glow"></div><div class="wrap" style="position:relative;max-width:760px"><h2 class="rv">99 out of 100 agents enter real estate chasing sales and wondering why nothing is working.</h2><p class="rv">This guide is the playbook for the one who doesn't.</p></div></section>
-<section class="section center"><div class="wrap"><div class="section-head rv"><h2>Get your free copy</h2></div><form class="optform optform-stack rv" data-optin><input type="text" name="firstname" placeholder="First name" required><input type="email" placeholder="Your best email" required><button class="btn btn-gold" type="submit">${e.formButton}</button></form><div class="form-micro rv">Delivered instantly. No spam, unsubscribe anytime.</div></div></section>`;
-  write('ebook.html', page(`Free E-Book | ${C.brand.name}`, body, CSS_SHARED));
+<div class="kx-marquee" aria-label="About the e-book">
+  <div class="kx-marquee-track"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div>
+</div>
+<section class="kf-learn">
+  <div class="wrap kx-split">
+    <div class="kx-side rv"><div class="eyebrow">Inside The Book</div><h2>What you'll learn</h2></div>
+    <ul class="kx-list yes">${learn}</ul>
+  </div>
+</section>
+<section class="kx-math">
+  <div class="kx-math-glow"></div>
+  <div class="wrap kx-split">
+    <div class="kx-figs kf-figs-right rv"><div class="kx-fig-num" aria-hidden="true">99<span class="kf-of">/100</span></div></div>
+    <div>
+      <h2 class="rv">99 out of 100 agents enter real estate chasing sales and wondering why nothing is working.</h2>
+      <p class="kx-math-close">This guide is the playbook for the one who doesn't.</p>
+    </div>
+  </div>
+</section>
+<section class="kf-copy">
+  <div class="wrap">
+    <h2 class="rv">Get your free copy</h2>
+    ${form(' rv')}
+    <div class="form-micro rv">Delivered instantly. No spam, unsubscribe anytime.</div>
+  </div>
+</section>
+<script defer src="js/gsap.min.js"></script>
+<script defer src="js/ScrollTrigger.min.js"></script>
+<script defer src="js/club.js"></script>`;
+  write('ebook.html', page(`Free E-Book | ${C.brand.name}`, body, CSS_SHARED + '\n' + CSS_CLUB + '\n' + CSS_CLUB_FAMILY));
 }
 
 

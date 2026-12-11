@@ -1,6 +1,9 @@
 /* ============================================================
-   CLUB PAGE ONLY (club.html), Dec 2026 redesign.
+   CLUB PAGE (club.html), Dec 2026 redesign.
    Loaded after templates_css_shared.css. Every class starts with kx-.
+   The Courses page and the Free E-Book page load this file too, so they
+   share the Club's hero, moving strip, open rows and dark band. A change
+   here shows on all three pages. Their extras: templates_css_club_family.css.
    Motion lives in js/club.js and only touches transform and opacity.
    ============================================================ */
 body{overflow-x:clip}

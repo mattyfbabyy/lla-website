@@ -1,0 +1,70 @@
+/* ============================================================
+   COURSES PAGE (courses.html) AND FREE E-BOOK PAGE (ebook.html), Dec 2026.
+   These two pages wear the Club page's look, so they load
+   templates_css_club.css first (the kx- styles) and then this file.
+   Only what the Club page does not already have lives here; every class
+   starts with kf-. Motion is the Club's own js/club.js.
+   ============================================================ */
+
+/* hero: the small line beside the button, and the e-book sign-up form on dark */
+.kx-buy .micro a{color:var(--gold-bright);text-decoration:underline}
+.kf-ebook-hero h1{font-size:clamp(34px,3.7vw,52px);line-height:1.1}
+.kf-ebook-hero .kx-sub{margin-bottom:28px}
+.kf-ebook-hero .optform input{border-color:transparent}
+.kf-ebook-hero .optform input:focus{border-color:var(--gold-bright)}
+.kf-ebook-hero .form-micro{color:#A4937D}
+
+/* Courses: one section per phase. The phase stays put on the left while its courses scroll past. */
+.kf-phase{padding:112px 0;scroll-margin-top:96px}
+.kf-phase.alt{background:var(--cream)}
+.kf-phase .kx-split{grid-template-columns:.68fr 1.32fr}
+.kf-phase .kx-side h2{font-size:clamp(36px,4.2vw,56px)}
+.kf-phase-out{margin-top:20px;color:var(--espresso-soft);font-size:17.5px;line-height:1.6;max-width:22em}
+.kf-phase-range{margin-top:26px;padding-top:22px;border-top:1px solid rgba(185,137,47,.3);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.kf-phase.alt .kx-tick,.kf-phase.alt .kx-val:last-child::after{background:var(--cream)}
+.kf-phase .kx-vals{gap:58px}
+.kf-phase .kx-tick{font-size:16px;font-variant-numeric:tabular-nums}
+/* each course is one open row and one link: title, level, promise, price, with its box on the right */
+.kf-course{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) 124px;grid-template-areas:"h img" "m img" "p img" "f img";column-gap:40px;align-items:start;color:var(--espresso)}
+.kf-course h3{grid-area:h;font-size:27px;padding-top:5px;transition:color .2s}
+.kf-course-meta{grid-area:m;margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--haze)}
+.kf-course p{grid-area:p;margin-top:12px;color:var(--espresso-soft);font-size:17px;line-height:1.6;max-width:none}
+.kf-course-meta i{font-style:normal}
+.kf-course-foot{grid-area:f;display:flex;align-items:baseline;gap:22px;margin-top:16px;font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:var(--espresso)}
+.kf-course-foot span:last-child{font-family:'Figtree',sans-serif;font-weight:600;font-size:15.5px;color:var(--gold)}
+.kf-course img{grid-area:img;align-self:center;display:block;width:100%;height:auto;aspect-ratio:679/1000;filter:drop-shadow(0 16px 22px rgba(42,32,24,.26));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.kf-course:hover h3{color:var(--gold)}
+.kf-course:hover .kf-course-foot span:last-child{text-decoration:underline}
+.kf-course:hover img{transform:translateY(-6px) rotate(-1.5deg)}
+
+/* dark band: a button under the closing line (Courses), and the 99-in-100 figure (E-Book) */
+.kx-math .btn{margin-top:30px;font-size:17px;padding:16px 38px}
+.kf-of{font-size:.36em;letter-spacing:-.01em;color:#9A8A6E;margin-left:.08em}
+.kf-figs-right{order:2}
+
+/* E-Book: what you'll learn, then the second sign-up */
+.kf-learn{padding:112px 0}
+.kf-copy{background:var(--cream);padding:104px 0;text-align:center}
+.kf-copy h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:30px}
+
+@media (max-width:900px){
+  .kf-ebook-hero h1{font-size:clamp(31px,8.2vw,40px)}
+  .kf-ebook-hero .optform{max-width:none}
+  .kf-phase{padding:68px 0;scroll-margin-top:84px}
+  .kf-phase .kx-split{grid-template-columns:1fr}
+  .kf-phase-out{max-width:none;font-size:17px}
+  .kf-phase-range{margin-top:22px;padding-top:18px}
+  .kf-phase .kx-vals{gap:44px}
+  .kf-course{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"h img" "m img" "p p" "f f";column-gap:16px}
+  .kf-course h3{font-size:23px;padding-top:7px}
+  .kf-course-meta{line-height:1.7}
+  .kf-course-meta span{display:block}
+  .kf-course-meta i{display:none}
+  .kf-course p{font-size:16.5px;margin-top:14px}
+  .kf-course img{align-self:start}
+  .kx-math .btn{display:block;text-align:center}
+  .kf-figs-right{order:0}
+  .kf-learn{padding:72px 0}
+  .kf-copy{padding:68px 0}
+}
+@media (prefers-reduced-motion:reduce){.kf-course img{transition:none}.kf-course:hover img{transform:none}}

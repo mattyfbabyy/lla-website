@@ -1,5 +1,6 @@
 // ============================================================
-//  Club page motion (club.html). Loaded after gsap and ScrollTrigger.
+//  Club page motion (club.html), also used by the Courses page and the
+//  Free E-Book page, which wear the Club's look. Loaded after gsap and ScrollTrigger.
 //  The page is complete without this file: if a library fails to load, or the
 //  visitor prefers reduced motion, everything simply sits still.
 //  Only transform and opacity are animated.
@@ -36,9 +37,11 @@
   }
 
   // What you get: the gold line draws down and each number fills as the line reaches it.
-  const vals = $('.kx-vals');
-  const line = $('.kx-val-line');
-  if (vals && line) {
+  // The Courses page has one of these lists per phase, so every list on the page gets its own line.
+  $$('.kx-vals-wrap').forEach(wrap => {
+    const vals = $('.kx-vals', wrap);
+    const line = $('.kx-val-line', wrap);
+    if (!vals || !line) return;
     const build = () => {
       const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: vals, start: 'top 72%', end: 'bottom 62%', scrub: 0.5 } });
       tl.fromTo(line, { scaleY: 0 }, { scaleY: 1, duration: 1 }, 0);
@@ -53,9 +56,9 @@
     const mm = gsap.matchMedia();
     mm.add('(min-width: 901px)', build);
     mm.add('(max-width: 900px)', build);
-  }
+  });
 
-  // Who it is for: the three statements light up one after another.
+  // Who it is for (Club) and what you'll learn (E-Book): the statements light up one after another.
   const yes = $$('.kx-list.yes li');
   if (yes.length) {
     gsap.set(yes, { opacity: 0.28 });
