@@ -23,7 +23,7 @@ const COURSES = [
  {n:1, price:'$497', slug:'course-1', title:'Luxury Leasing Fundamentals', level:'Beginner', lessons:49,
   promise:"The foundation most agents skip: how the luxury rental market actually works, and how to position yourself as the agent high-end clients want to work with.",
   who:["You're brand new, or still working on your license, and want to start right","You started in real estate but never built a real foundation","You're switching from sales to rentals and want the full picture"],
-  modules:["Your Luxury Leasing Launchpad","Understanding Luxury Leasing","Getting Licensed","Choosing the Right Brokerage","Mastering Your Market","Building a Professional Foundation","Cultivating the Right Mindset","Action Plan: Track A","Action Plan: Track B"],
+  modules:["Your Luxury Leasing Launchpad","Understanding Luxury Leasing","Getting Licensed","Choosing the Right Brokerage","Mastering Your Market","Building a Professional Foundation","Cultivating the Right Mindset","Non-Licensed Action Plan","Licensed Action Plan"],
   deliverables:["Master Lead Tracker","Client Avatar Worksheet","Brokerage Interview Questionnaire & Checklist","Neighborhood Research Guide","Tour Log Template","Branding Quick Start Guide","Email Starter Pack","Luxury Leasing Vocabulary Guide","Client Introduction Video Scripts","CRM + Tools Setup","DM & Outreach Tracker","Mindset Journal","Professional Habits Tracker"]},
  {n:2, price:'$497', slug:'course-2', title:'Finding The Best Rental Properties', level:'Beginner', lessons:28,
   promise:"Build relationships with the right buildings and learn to spot the listings that actually pay. Your Building Bible starts here.",
