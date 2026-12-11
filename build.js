@@ -3,7 +3,7 @@
 //  Generates the complete site into /public from content.json
 //  EDIT content.json, NOT this file.
 // ============================================================
-const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, CSS_COURSE, COURSES, PHASES } = require('./build-data.js');
+const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, CSS_COURSE, CSS_CLUB, COURSES, PHASES } = require('./build-data.js');
 
 const PRICE = s => `<span class="price-ph">${s}</span>`;
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -363,87 +363,108 @@ function buildHome() {
 // ---------- CLUB ----------
 function buildClub() {
   const cl = C.club;
-  const pills = COURSES.map(c => `<span class="pill"><b>C${c.n}</b>${c.title}</span>`).join('');
-  const body = `<header class="hero-split">
-  <div class="wrap hs-grid img-left">
-    <div class="club-hero-left rv in">
-      <div class="club-shot"><img src="img/club-image.png" alt="Inside the Elite Leasing Club"></div>
-      <a href="${C.links.clubCheckout}" class="btn btn-gold" style="font-size:17px;padding:16px 38px">Join the Club &middot;&nbsp;${PRICE(C.pricing.clubMonthly)}/month</a>
-      <div class="micro" style="font-size:14px;color:var(--haze)">Cancel anytime. No contracts.</div>
-    </div>
-    <div class="club-hero-right rv in">
+  const join = C.links.clubCheckout;
+  const price = `${PRICE(C.pricing.clubMonthly)}`;
+  const two = n => String(n).padStart(2, '0');
+  const courseList = COURSES.map(c => `<li><a href="${c.slug}.html"><b>${two(c.n)}</b>${c.title}</a></li>`).join('');
+  // The five parts of the membership. [title, value tag, text, extra markup]
+  const vals = [
+    ['All 9 courses, full access', `${C.pricing.coursesValue} value`, 'The complete curriculum, in order, from your first lease to a scaled rental business. 300+ lessons.', `<ul class="kx-courses">${courseList}</ul>`],
+    ['Weekly live strategy sessions', '', "Real coaching on what's working right now. Bring your deals, your objections, your stuck points. Leave with answers.", ''],
+    ['The private community', '', 'Agents who close, sharing scripts, wins, and market intel. No spectators.', ''],
+    ['The complete deliverables vault', `${C.pricing.deliverablesValue} value`, 'Done-for-you tools that replace years of trial and error: the 30-Day Action Plan, the Building Bible, the Objection Handling Playbook, the Follow-Up Script Vault, the Content Repurposing Flowchart, the Income Tracker &amp; Commission Forecast, and dozens more.', ''],
+    ['The Lease Up, every Sunday', '', 'Weekly strategies and market insights in your inbox. Stay sharp between sessions.', ''],
+  ].map(([t, tag, p, extra], i) => `<li class="kx-val"><span class="kx-tick">${i + 1}<i aria-hidden="true">${i + 1}</i></span><h3>${t}${tag ? ` <span>${tag}</span>` : ''}</h3><p>${p}</p>${extra}</li>`).join('\n        ');
+  const strip = ['All 9 courses', 'Weekly live coaching', 'The private community', '70+ done-for-you tools', 'The Lease Up, every Sunday'].map(t => `<li>${t}</li>`).join('');
+  // Three ways to do this. Each row: [what, alone, one by one, the Club]
+  const no = '<span class="no">&#10005;</span>';
+  const ways = [
+    ['All 9 courses', no, PRICE(C.pricing.coursesValue), '<span class="yes">&#10003; Included</span>'],
+    ['Weekly live coaching', no, no, '<span class="yes">&#10003;</span>'],
+    ['Private community', no, no, '<span class="yes">&#10003;</span>'],
+    ['Deliverables vault', no, 'Per course only', '<span class="yes">&#10003; All 70+</span>'],
+    ['Cost', 'Years of lost commissions', `Over ${PRICE(C.pricing.totalValue)}`, `${price}/mo`],
+  ].map(([what, alone, each, club]) => `<tr><th scope="row">${what}</th><td data-label="Figure it out alone"><span>${alone}</span></td><td data-label="Buy courses one by one"><span>${each}</span></td><td class="club" data-label="Elite Leasing Club"><span>${club}</span></td></tr>`).join('\n        ');
+  const faqs = [
+    ['Do I need a real estate license first?', "You'll need a license to close deals, but you don't need one to start. Course 1 walks you through the licensing path step by step, so plenty of members join while their license is in progress and hit the ground running the day it clears."],
+    ["I'm brand new. Will this work for me?", "That's exactly who the system was built for. Course 1 starts at zero, and the 30-Day Action Plan gives you your entire first month, day by day. You'll always know what to do next."],
+    ["I'm not in Chicago. Does this work in my city?", 'Yes. Chicago is where the system was built, but every framework, from the Building Bible to the lead gen playbooks, is designed to replicate in any major metro market. The principles are the same; only the building names change.'],
+    ['How is the Club different from buying courses?', 'Courses teach. The Club coaches. You get every course included, plus weekly live sessions where you can bring your actual deals and roadblocks, plus a community of agents doing the work alongside you.'],
+    ['What if I want to cancel?', 'Cancel anytime, no contracts, no hoops. You keep access through the end of your billing period.'],
+  ].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n      ');
+  const body = `<header class="kx-hero">
+  <div class="kx-hero-glow"></div>
+  <div class="kx-hero-in">
+    <div class="kx-copy">
       <div class="eyebrow">${cl.eyebrow}</div>
       <h1>${highlight(cl.heroHeadline, cl.heroHighlight)}</h1>
-      <p class="sub">${cl.heroSub}</p>
+      <p class="kx-sub">${cl.heroSub}</p>
+      <div class="kx-buy"><a href="${join}" class="btn btn-gold">Join the Club &middot;&nbsp;${price}/month</a><span class="micro">Cancel anytime. No contracts.</span></div>
+      <dl class="kx-stats">
+        <div><dt>${COURSES.length}</dt><dd>Courses</dd></div>
+        <div><dt>300+</dt><dd>Lessons</dd></div>
+        <div><dt>70+</dt><dd>Tools</dd></div>
+      </dl>
     </div>
+    <figure class="kx-shot"><img src="img/club-hero.webp" alt="Inside the Elite Leasing Club" width="1586" height="992" fetchpriority="high"></figure>
   </div>
 </header>
-<hr class="horizon">
-<section class="section">
-  <div class="wrap">
-    <div class="section-head rv"><div class="eyebrow">The Value Stack</div><h2>What you get the moment you join</h2></div>
-    <div class="stack">
-      <div class="stack-item rv"><div class="stack-no">1</div><div><h3>All 9 courses, full access <span>${C.pricing.coursesValue} value</span></h3><p>The complete curriculum, in order, from your first lease to a scaled rental business. 300+ lessons.</p><div class="course-pills">${pills}</div></div></div>
-      <div class="stack-item rv"><div class="stack-no">2</div><div><h3>Weekly live strategy sessions</h3><p>Real coaching on what's working right now. Bring your deals, your objections, your stuck points. Leave with answers.</p></div></div>
-      <div class="stack-item rv"><div class="stack-no">3</div><div><h3>The private community</h3><p>Agents who close, sharing scripts, wins, and market intel. No spectators.</p></div></div>
-      <div class="stack-item rv"><div class="stack-no">4</div><div><h3>The complete deliverables vault <span>$1,500 value</span></h3><p>Done-for-you tools that replace years of trial and error: the 30-Day Action Plan, the Building Bible, the Objection Handling Playbook, the Follow-Up Script Vault, the Content Repurposing Flowchart, the Income Tracker &amp; Commission Forecast, and dozens more.</p></div></div>
-      <div class="stack-item rv"><div class="stack-no">5</div><div><h3>The Lease Up, every Sunday</h3><p>Weekly strategies and market insights in your inbox. Stay sharp between sessions.</p></div></div>
+<div class="kx-marquee" aria-label="What the Club includes">
+  <div class="kx-marquee-track"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div>
+</div>
+<section class="kx-get">
+  <div class="wrap kx-split">
+    <div class="kx-side rv">
+      <div class="eyebrow">The Value Stack</div>
+      <h2>What you get the moment you join</h2>
+      <div class="kx-total"><div class="old">Total value if bought separately: <s>over ${C.pricing.totalValue}</s></div><div class="deal">Yours inside the Club for <b>${price}<small>/month</small></b></div></div>
+      <a href="${join}" class="btn btn-gold">Join the Club</a>
     </div>
-    <div class="stack-total rv">
-      <div class="st-old">Total value if bought separately: <span class="strike-val">over ${C.pricing.totalValue}</span></div>
-      <div class="st-deal">Yours inside the Club for <span class="deal-price">${PRICE(C.pricing.clubMonthly)}<span class="deal-per">/month</span></span></div>
+    <div class="kx-vals-wrap">
+      <span class="kx-val-line" aria-hidden="true"></span>
+      <ol class="kx-vals">
+        ${vals}
+      </ol>
     </div>
   </div>
 </section>
-<section class="section who">
-  <div class="wrap"><div class="who-grid">
-    <div class="who-col rv"><h3>This is for you if</h3><ul><li>You're new and want the full roadmap instead of piecing it together from free videos</li><li>You're licensed but stuck, and tired of guessing what to do next</li><li>You're ready to treat rentals like a real business, not a side hustle</li></ul></div>
-    <div class="who-col not rv"><h3>This is not for you if</h3><ul><li>You want a get-rich-quick shortcut</li><li>You won't show up and do the work</li><li>You'd rather collect courses than close leases</li></ul></div>
-  </div></div>
-</section>
-<section class="band">
-  <div class="glow"></div>
-  <div class="wrap math-inner" style="position:relative">
-    <div class="eyebrow rv" style="color:var(--gold-bright)">The Math</div>
-    <h2 class="rv math-head">One lease pays for your membership. <em style="font-style:italic;color:var(--gold-bright)">Many times over.</em></h2>
-    <div class="math-compare rv">
-      <div class="math-fig">
-        <div class="math-num">${PRICE(C.pricing.commissionLow)}</div>
-        <div class="math-lbl">Typical luxury lease commission</div>
-      </div>
-      <div class="math-vs">vs</div>
-      <div class="math-fig">
-        <div class="math-num">${PRICE(C.pricing.clubMonthly)}</div>
-        <div class="math-lbl">Per month in the Club</div>
-      </div>
-    </div>
-    <p class="rv math-close">Land just <strong>one extra lease a year</strong> and the membership has already paid for itself. The agents inside are closing far more than that.</p>
+<section class="kx-who">
+  <div class="wrap kx-two">
+    <div><h2 class="rv">This is for you if</h2><ul class="kx-list yes"><li>You're new and want the full roadmap instead of piecing it together from free videos</li><li>You're licensed but stuck, and tired of guessing what to do next</li><li>You're ready to treat rentals like a real business, not a side hustle</li></ul></div>
+    <div><h2 class="rv">This is not for you if</h2><ul class="kx-list no"><li>You want a get-rich-quick shortcut</li><li>You won't show up and do the work</li><li>You'd rather collect courses than close leases</li></ul></div>
   </div>
 </section>
-<section class="section">
+<section class="kx-math">
+  <div class="kx-math-glow"></div>
+  <div class="wrap kx-split">
+    <div>
+      <div class="eyebrow rv">The Math</div>
+      <h2 class="rv">One lease pays for your membership. <em>Many times over.</em></h2>
+      <p class="kx-math-close">Land just <strong>one extra lease a year</strong> and the membership has already paid for itself. The agents inside are closing far more than that.</p>
+    </div>
+    <div class="kx-figs rv">
+      <div><div class="kx-fig-num">${PRICE(C.pricing.commissionLow)}</div><div class="kx-fig-lbl">Typical luxury lease commission</div></div>
+      <div class="kx-vs">vs</div>
+      <div><div class="kx-fig-num">${price}</div><div class="kx-fig-lbl">Per month in the Club</div></div>
+    </div>
+  </div>
+</section>
+<section class="kx-ways">
   <div class="wrap">
-    <div class="section-head rv"><div class="eyebrow">Compare Your Paths</div><h2>Three ways to do this</h2></div>
-    <div class="compare rv"><table>
-      <thead><tr><th></th><th>Figure it out alone</th><th>Buy courses one by one</th><th>Elite Leasing Club</th></tr></thead>
+    <div class="kx-ways-head rv"><div class="eyebrow">Compare Your Paths</div><h2>Three ways to do this</h2></div>
+    <table class="kx-table rv">
+      <thead><tr><th></th><th scope="col">Figure it out alone</th><th scope="col">Buy courses one by one</th><th scope="col" class="club">Elite Leasing Club</th></tr></thead>
       <tbody>
-        <tr><td>All 9 courses</td><td><span class="no">&#10005;</span></td><td>${PRICE(C.pricing.coursesValue)}</td><td><span class="yes">&#10003; Included</span></td></tr>
-        <tr><td>Weekly live coaching</td><td><span class="no">&#10005;</span></td><td><span class="no">&#10005;</span></td><td><span class="yes">&#10003;</span></td></tr>
-        <tr><td>Private community</td><td><span class="no">&#10005;</span></td><td><span class="no">&#10005;</span></td><td><span class="yes">&#10003;</span></td></tr>
-        <tr><td>Deliverables vault</td><td><span class="no">&#10005;</span></td><td>Per course only</td><td><span class="yes">&#10003; All 70+</span></td></tr>
-        <tr><td>Cost</td><td>Years of lost commissions</td><td>Over ${PRICE(C.pricing.totalValue)}</td><td>${PRICE(C.pricing.clubMonthly)}/mo</td></tr>
+        ${ways}
       </tbody>
-    </table></div>
+    </table>
   </div>
 </section>
-<section class="section">
-  <div class="wrap">
-    <div class="section-head rv"><div class="eyebrow">Questions</div><h2>Everything you're wondering</h2></div>
-    <div class="faq rv">
-      <details><summary>Do I need a real estate license first?</summary><p>You'll need a license to close deals, but you don't need one to start. Course 1 walks you through the licensing path step by step, so plenty of members join while their license is in progress and hit the ground running the day it clears.</p></details>
-      <details><summary>I'm brand new. Will this work for me?</summary><p>That's exactly who the system was built for. Course 1 starts at zero, and the 30-Day Action Plan gives you your entire first month, day by day. You'll always know what to do next.</p></details>
-      <details><summary>I'm not in Chicago. Does this work in my city?</summary><p>Yes. Chicago is where the system was built, but every framework, from the Building Bible to the lead gen playbooks, is designed to replicate in any major metro market. The principles are the same; only the building names change.</p></details>
-      <details><summary>How is the Club different from buying courses?</summary><p>Courses teach. The Club coaches. You get every course included, plus weekly live sessions where you can bring your actual deals and roadblocks, plus a community of agents doing the work alongside you.</p></details>
-      <details><summary>What if I want to cancel?</summary><p>Cancel anytime, no contracts, no hoops. You keep access through the end of your billing period.</p></details>
+<section class="kx-faq">
+  <div class="wrap kx-split">
+    <div class="kx-side rv"><div class="eyebrow">Questions</div><h2>Everything you're wondering</h2></div>
+    <div class="rv">
+      ${faqs}
     </div>
   </div>
 </section>
@@ -452,11 +473,14 @@ function buildClub() {
   <div class="wrap">
     <h2 class="rv">${cl.finalHeadline}</h2>
     <p class="rv">Every course. Weekly coaching. A community that closes.</p>
-    <a href="${C.links.clubCheckout}" class="btn btn-gold rv" style="font-size:17px;padding:16px 38px">Join the Elite Leasing Club &middot;&nbsp;${PRICE(C.pricing.clubMonthly)}/month</a>
+    <a href="${join}" class="btn btn-gold rv" style="font-size:17px;padding:16px 38px">Join the Elite Leasing Club &middot;&nbsp;${price}/month</a>
     <div class="micro rv">Not ready yet? <a href="ebook.html">Start with the free e-book.</a></div>
   </div>
-</section>`;
-  write('club.html', page(`The Elite Leasing Club | ${C.brand.name}`, body, CSS_SHARED));
+</section>
+<script defer src="js/gsap.min.js"></script>
+<script defer src="js/ScrollTrigger.min.js"></script>
+<script defer src="js/club.js"></script>`;
+  write('club.html', page(`The Elite Leasing Club | ${C.brand.name}`, body, CSS_SHARED + '\n' + CSS_CLUB));
 }
 
 // ---------- COURSES CATALOG ----------

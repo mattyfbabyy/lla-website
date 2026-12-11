@@ -1,0 +1,161 @@
+/* ============================================================
+   CLUB PAGE ONLY (club.html), Dec 2026 redesign.
+   Loaded after templates_css_shared.css. Every class starts with kx-.
+   Motion lives in js/club.js and only touches transform and opacity.
+   ============================================================ */
+body{overflow-x:clip}
+
+/* hero: dark, the Club image runs off the right edge */
+.kx-hero{position:relative;overflow:hidden;background:radial-gradient(90% 120% at 78% 40%,#40301F 0%,var(--espresso) 55%,#1C150F 100%);color:var(--ivory)}
+.kx-hero-glow{position:absolute;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,rgba(201,111,35,.24),transparent 64%);right:-180px;top:-260px;pointer-events:none}
+.kx-hero-in{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr);gap:60px;align-items:center;padding:84px 0 92px max(28px,calc((100vw - 1160px)/2 + 28px))}
+.kx-hero .eyebrow{color:var(--gold-bright)}
+.kx-hero h1{font-size:clamp(40px,4.5vw,64px);line-height:1.06;letter-spacing:-.018em;margin-bottom:24px}
+.kx-hero h1 em{color:var(--gold-bright)!important}
+.kx-sub{font-size:19px;color:#CBBFAE;max-width:30em;margin-bottom:34px}
+.kx-buy{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.kx-buy .btn{font-size:17px;padding:16px 38px}
+.kx-buy .micro{font-size:14px;color:#A4937D}
+.kx-stats{display:flex;gap:48px;margin-top:46px;padding-top:30px;border-top:1px solid rgba(212,169,78,.24)}
+.kx-stats dt{font-family:'Fraunces',serif;font-weight:600;font-size:44px;line-height:1;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+.kx-stats dd{margin:8px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#A4937D}
+.kx-shot{position:relative;margin:0;border-radius:24px 0 0 24px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.5);animation:kxIn 1.2s cubic-bezier(.2,.7,.2,1) both}
+.kx-shot::after{content:"";position:absolute;inset:0;border-radius:24px 0 0 24px;border:1px solid rgba(212,169,78,.34);border-right:none;pointer-events:none}
+.kx-shot img{display:block;width:100%;height:auto;aspect-ratio:1586/992;object-fit:cover;transform:scale(1.08);will-change:transform}
+@keyframes kxIn{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+
+/* moving strip */
+.kx-marquee{overflow:hidden;border-bottom:1px solid rgba(185,137,47,.28);padding:20px 0 18px;background:var(--ivory)}
+.kx-marquee-track{display:flex;width:max-content;will-change:transform}
+.kx-marquee-track ul{display:flex;align-items:center;list-style:none;flex:none}
+.kx-marquee-track li{display:flex;align-items:center;font-family:'Fraunces',serif;font-weight:500;font-style:italic;font-size:clamp(30px,4.6vw,64px);line-height:1.1;white-space:nowrap}
+.kx-marquee-track li::after{content:"";flex:none;width:.16em;height:.16em;margin:0 .55em;background:var(--gold);transform:rotate(45deg)}
+
+/* what you get: a gold line draws down through the five parts */
+.kx-get{padding:112px 0}
+.kx-split{display:grid;grid-template-columns:.8fr 1.2fr;gap:72px;align-items:start}
+.kx-split h2{font-size:clamp(30px,3.6vw,46px);text-wrap:balance}
+.kx-split .eyebrow{margin-bottom:18px}
+.kx-side{position:sticky;top:150px}
+.kx-total{margin:28px 0 30px;padding-top:26px;border-top:1px solid rgba(185,137,47,.3);font-family:'Fraunces',serif}
+.kx-total .old{font-size:16.5px;color:var(--haze);margin-bottom:10px}
+.kx-total .old s{text-decoration-color:rgba(140,124,104,.65);text-decoration-thickness:1.5px}
+.kx-total .deal{font-size:19px;color:var(--espresso)}
+.kx-total .deal b{display:block;margin-top:6px;color:var(--gold);font-weight:700;font-size:52px;line-height:1;letter-spacing:-.01em}
+.kx-total .deal b small{font-size:20px;font-weight:600}
+.kx-vals-wrap{position:relative}
+.kx-vals-wrap::before,.kx-val-line{content:"";position:absolute;left:21px;top:22px;bottom:0;width:2px}
+.kx-vals-wrap::before{background:rgba(185,137,47,.22)}
+.kx-val-line{background:linear-gradient(180deg,var(--gold),var(--amber));transform-origin:50% 0;transform:scaleY(0)}
+.kx-vals{position:relative;list-style:none;display:grid;gap:46px}
+.kx-val{position:relative;display:grid;grid-template-columns:44px 1fr;gap:0 24px}
+.kx-val:last-child::after{content:"";position:absolute;left:0;top:44px;bottom:0;width:44px;background:var(--ivory)}
+.kx-tick{position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:var(--ivory);display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:var(--gold)}
+.kx-tick i{position:absolute;inset:-1.5px;border-radius:50%;background:linear-gradient(120deg,var(--gold),var(--gold-bright));display:grid;place-items:center;font-style:normal;color:#fff;opacity:0}
+.kx-val h3{font-size:27px;padding-top:5px}
+.kx-val h3 span{display:inline-block;margin-left:10px;font-family:'Figtree',sans-serif;font-size:14.5px;font-weight:700;letter-spacing:.04em;color:var(--amber);white-space:nowrap;vertical-align:middle}
+.kx-val p{grid-column:2;margin-top:10px;color:var(--espresso-soft);font-size:17px;line-height:1.6;max-width:33em}
+.kx-courses{grid-column:2;list-style:none;columns:2;column-gap:36px;margin-top:18px}
+.kx-courses li{break-inside:avoid;border-bottom:1px solid rgba(185,137,47,.2)}
+.kx-courses a{display:flex;gap:12px;align-items:baseline;padding:11px 0;font-size:15.5px;font-weight:600;color:var(--espresso);transition:color .2s}
+.kx-courses a:hover{color:var(--gold)}
+.kx-courses b{font-family:'Fraunces',serif;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* who it is for, and who it is not for */
+.kx-who{background:var(--cream);padding:104px 0}
+.kx-two{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.kx-two h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:26px}
+.kx-list{list-style:none}
+.kx-list li{position:relative;padding:24px 0 24px 58px;border-top:1px solid rgba(185,137,47,.3);font-family:'Fraunces',serif;font-weight:500;font-size:clamp(20px,1.9vw,25px);line-height:1.28;letter-spacing:-.01em}
+.kx-list li:last-child{border-bottom:1px solid rgba(185,137,47,.3)}
+.kx-list li::before{content:"\2713";position:absolute;left:0;top:22px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-family:'Figtree',sans-serif;font-size:14.5px;font-weight:700;color:var(--gold)}
+.kx-list.no li{color:var(--espresso-soft)}
+.kx-list.no li::before{content:"\2715";border-color:var(--amber);color:var(--amber)}
+
+/* the math: dark band, two big figures */
+.kx-math{position:relative;overflow:hidden;background:var(--espresso);color:var(--ivory);padding:116px 0}
+.kx-math-glow{position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(201,111,35,.26),transparent 65%);top:-240px;right:-140px;pointer-events:none}
+.kx-math .kx-split{position:relative;grid-template-columns:1fr 1fr;align-items:center}
+.kx-math .eyebrow{color:var(--gold-bright)}
+.kx-math h2 em{font-style:italic;color:var(--gold-bright)}
+.kx-math-close{margin-top:24px;font-size:clamp(19px,1.6vw,23px);line-height:1.5;color:var(--ivory);max-width:26em}
+.kx-math-close strong{color:var(--gold-bright)}
+.kx-figs{display:grid;gap:26px}
+.kx-fig-num{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(76px,9.4vw,150px);line-height:.9;color:var(--gold-bright);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kx-fig-lbl{margin-top:14px;font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#CBBFAE}
+.kx-vs{display:flex;align-items:center;gap:18px;font-family:'Fraunces',serif;font-style:italic;font-size:22px;color:#9A8A6E}
+.kx-vs::after{content:"";flex:1;height:1px;background:rgba(212,169,78,.24)}
+
+/* three ways: an open table, the Club column in dark */
+.kx-ways{padding:112px 0}
+.kx-ways-head{max-width:720px;margin-bottom:48px}
+.kx-ways-head h2{font-size:clamp(30px,3.6vw,46px)}
+.kx-table{width:100%;border-collapse:separate;border-spacing:0}
+.kx-table th,.kx-table td{padding:22px 24px;text-align:left;font-size:16.5px;border-bottom:1px solid rgba(185,137,47,.24);vertical-align:middle}
+.kx-table thead th{font-family:'Fraunces',serif;font-weight:500;font-size:21px;border-bottom-color:rgba(185,137,47,.5);padding-bottom:20px}
+.kx-table tbody th{font-weight:600;color:var(--espresso);width:24%}
+.kx-table td{color:var(--espresso-soft)}
+.kx-table .no{color:var(--haze)}
+.kx-table .yes{color:var(--gold-bright);font-weight:700}
+.kx-table .club{background:var(--espresso);color:var(--ivory);font-weight:600;border-bottom-color:rgba(212,169,78,.2)}
+.kx-table thead .club{color:var(--gold-bright);border-radius:20px 20px 0 0;border-bottom-color:rgba(212,169,78,.34)}
+.kx-table tbody tr:last-child th,.kx-table tbody tr:last-child td{border-bottom:none;font-weight:700;color:var(--espresso)}
+.kx-table tbody tr:last-child .club{border-radius:0 0 20px 20px;color:var(--gold-bright);font-size:22px;font-family:'Fraunces',serif}
+
+/* questions: open rows, no boxes */
+.kx-faq{background:var(--cream);padding:104px 0}
+.kx-faq details{border-top:1px solid rgba(185,137,47,.3)}
+.kx-faq details:last-child{border-bottom:1px solid rgba(185,137,47,.3)}
+.kx-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 0;font-family:'Fraunces',serif;font-weight:500;font-size:clamp(20px,1.9vw,25px);line-height:1.25;letter-spacing:-.01em}
+.kx-faq summary::-webkit-details-marker{display:none}
+.kx-faq summary::after{content:"+";flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-family:'Figtree',sans-serif;font-size:22px;font-weight:400;color:var(--gold);transition:transform .3s,background .3s,color .3s}
+.kx-faq details[open] summary::after{transform:rotate(45deg);background:var(--gold);color:#fff}
+.kx-faq details p{padding:0 58px 28px 0;color:var(--espresso-soft);font-size:17px;line-height:1.6;max-width:36em}
+
+@media (max-width:900px){
+  .kx-hero-in{grid-template-columns:1fr;gap:30px;padding:0 0 58px}
+  .kx-shot{order:-1;border-radius:0;box-shadow:none;animation:none}
+  .kx-shot::after{display:none}
+  .kx-copy{padding:0 20px}
+  .kx-hero h1{font-size:clamp(36px,9.6vw,46px);margin-bottom:18px}
+  .kx-sub{font-size:18px;margin-bottom:26px}
+  .kx-buy{flex-direction:column;align-items:stretch;gap:12px}
+  .kx-buy .btn{text-align:center}
+  .kx-buy .micro{text-align:center}
+  .kx-stats{gap:0;justify-content:space-between;margin-top:32px;padding-top:26px}
+  .kx-stats dt{font-size:36px}
+  .kx-stats dd{font-size:11px;letter-spacing:.12em}
+  .kx-get,.kx-ways{padding:72px 0}
+  .kx-who,.kx-faq{padding:68px 0}
+  .kx-math{padding:76px 0}
+  .kx-split,.kx-math .kx-split,.kx-two{grid-template-columns:1fr;gap:34px}
+  .kx-side{position:static}
+  .kx-side .btn{display:block;text-align:center}
+  .kx-total .deal b{font-size:44px}
+  .kx-vals{gap:38px}
+  .kx-val{gap:0 18px}
+  .kx-val h3{font-size:23px;padding-top:7px}
+  .kx-val h3 span{display:block;margin:6px 0 0}
+  .kx-val p{font-size:16.5px}
+  .kx-courses{columns:1}
+  .kx-two{gap:48px}
+  .kx-list li{padding:22px 0 22px 52px;font-size:21px}
+  .kx-list li::before{top:20px}
+  .kx-figs{gap:22px}
+  .kx-fig-num{font-size:23vw}
+  .kx-ways-head{margin-bottom:26px}
+  /* the table becomes one block per row, each option on its own line */
+  .kx-table,.kx-table tbody,.kx-table tr,.kx-table th,.kx-table td{display:block;width:auto}
+  .kx-table thead{display:none}
+  .kx-table tbody tr{padding:26px 0 8px;border-top:1px solid rgba(185,137,47,.4)}
+  .kx-table tbody th{padding:0 0 12px;border:none;font-family:'Fraunces',serif;font-weight:500;font-size:23px;width:auto}
+  .kx-table td{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid rgba(185,137,47,.18);font-size:16px}
+  .kx-table td>span{text-align:right}
+  .kx-table td::before{content:attr(data-label);flex:none;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--haze)}
+  .kx-table td:last-child,.kx-table tbody tr:last-child td:last-child{margin-top:10px;padding:14px 16px;border:none;border-radius:12px;font-size:16px;font-family:'Figtree',sans-serif}
+  .kx-table .club::before{color:#CBBFAE}
+  .kx-table tbody tr:last-child th{font-weight:500}
+  .kx-faq summary{padding:22px 0;font-size:21px}
+  .kx-faq details p{padding:0 0 24px;font-size:16.5px}
+}
+@media (prefers-reduced-motion:reduce){.kx-shot{animation:none}.kx-shot img{transform:none}}
