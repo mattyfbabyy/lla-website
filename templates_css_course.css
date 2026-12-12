@@ -32,6 +32,8 @@ body{overflow-x:clip}
 .kx-hero .cx-crumb{color:#A4937D}
 .kx-hero .cx-crumb a{color:var(--gold-bright)}
 .kx-hero .cx-crumb i{background:var(--gold-bright)}
+.kx-hero .cx-crumb.long i.cx-lvl{display:none}
+.kx-hero .cx-crumb.long span.cx-lvl{flex-basis:100%}
 .kx-hero .cx-crumb + h1{font-size:clamp(38px,4.2vw,60px);text-wrap:balance}
 
 /* who it is for: three large statements, no boxes */

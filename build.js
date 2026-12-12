@@ -602,7 +602,9 @@ function buildCourseDetail(c) {
     ? `<a class="cx-up rv" href="${nx.slug}.html"><div class="cx-up-art">${photos['c' + nx.n] ? `<img class="photo" src="${photos['c' + nx.n].replace(/\.webp$/, '-960.webp')}" alt="${attr(nx.title)}" loading="lazy">` : `<img class="box" src="img/c${nx.n}-box.webp" alt="${attr(nx.title)} course box" loading="lazy">`}</div><div class="cx-up-body"><div class="cx-up-kicker">Up next &middot; Course ${nx.n}</div><h3>${nx.title}</h3><p>${nx.promise}</p><span class="cx-up-more">View the course &rarr;</span></div></a>`
     : `<a class="cx-up rv" href="club.html"><div class="cx-up-art"><img class="photo" src="img/step-club.jpg" alt="The Elite Leasing Club" loading="lazy"></div><div class="cx-up-body"><div class="cx-up-kicker">Go all in</div><h3>The Elite Leasing Club</h3><p>${C.home.finalSub}</p><span class="cx-up-more">${C.nav.joinButton} &rarr;</span></div></a>`;
   const prev = pv ? `<a class="cx-prev" href="${pv.slug}.html">&larr; Previous: <b>Course ${pv.n}, ${pv.title}</b></a>` : '';
-  const crumb = `<div class="cx-crumb"><a href="courses.html#phase-${phase.n}">Phase ${phase.n}: ${phase.name}</a><i aria-hidden="true"></i><span>Course ${c.n} of ${COURSES.length}</span><i class="cx-lvl" aria-hidden="true"></i><span class="cx-lvl">${c.level}</span></div>`;
+  // A long phase name ("Brand and Scale") does not leave room for the level on the same line of the dark hero,
+  // so there the level takes its own line instead of wrapping behind a stray diamond.
+  const crumb = `<div class="cx-crumb${phase.name.length > 10 ? ' long' : ''}"><a href="courses.html#phase-${phase.n}">Phase ${phase.n}: ${phase.name}</a><i aria-hidden="true"></i><span>Course ${c.n} of ${COURSES.length}</span><i class="cx-lvl" aria-hidden="true"></i><span class="cx-lvl">${c.level}</span></div>`;
   const strip = c.modules.filter(m => !/^welcome$/i.test(m.trim())).map(m => `<li>${m}</li>`).join('');   // the moving strip: this course's modules
 
   const photoHero = `<header class="kx-hero">
