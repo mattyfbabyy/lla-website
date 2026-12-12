@@ -582,6 +582,10 @@ function buildCourseDetail(c) {
   const enroll = C.links.courseCheckout['c' + c.n];
   const phase = PHASES.find(p => p.idxs.includes(c.n - 1)) || PHASES[0];
   const two = n => String(n).padStart(2, '0');
+  // Courses with a desk photo (content.json > images.coursePhotos) get the dark hero the Club, Courses and E-Book pages use.
+  // The rest keep the course box on the arch until their photo is added.
+  const photos = C.images.coursePhotos || {};
+  const photo = photos['c' + c.n];
   const mdesc = MODULE_DESC[c.n] || [];
   const mods = c.modules.map((m, i) => `<li class="cx-mod"><span class="cx-tick">${two(i + 1)}<i aria-hidden="true">${two(i + 1)}</i></span><h3>${m}</h3>${mdesc[i] ? `<p>${mdesc[i]}</p>` : ''}</li>`).join('\n          ');
   const whos = c.who.map(w => `<li>${w}</li>`).join('');
@@ -595,10 +599,33 @@ function buildCourseDetail(c) {
   const nx = COURSES[c.n];        // the next course (COURSES is zero-based, c.n is one-based)
   const pv = COURSES[c.n - 2];    // the previous course
   const up = nx
-    ? `<a class="cx-up rv" href="${nx.slug}.html"><div class="cx-up-art"><img class="box" src="img/c${nx.n}-box.webp" alt="${attr(nx.title)} course box" loading="lazy"></div><div class="cx-up-body"><div class="cx-up-kicker">Up next &middot; Course ${nx.n}</div><h3>${nx.title}</h3><p>${nx.promise}</p><span class="cx-up-more">View the course &rarr;</span></div></a>`
+    ? `<a class="cx-up rv" href="${nx.slug}.html"><div class="cx-up-art">${photos['c' + nx.n] ? `<img class="photo" src="${photos['c' + nx.n].replace(/\.webp$/, '-960.webp')}" alt="${attr(nx.title)}" loading="lazy">` : `<img class="box" src="img/c${nx.n}-box.webp" alt="${attr(nx.title)} course box" loading="lazy">`}</div><div class="cx-up-body"><div class="cx-up-kicker">Up next &middot; Course ${nx.n}</div><h3>${nx.title}</h3><p>${nx.promise}</p><span class="cx-up-more">View the course &rarr;</span></div></a>`
     : `<a class="cx-up rv" href="club.html"><div class="cx-up-art"><img class="photo" src="img/step-club.jpg" alt="The Elite Leasing Club" loading="lazy"></div><div class="cx-up-body"><div class="cx-up-kicker">Go all in</div><h3>The Elite Leasing Club</h3><p>${C.home.finalSub}</p><span class="cx-up-more">${C.nav.joinButton} &rarr;</span></div></a>`;
   const prev = pv ? `<a class="cx-prev" href="${pv.slug}.html">&larr; Previous: <b>Course ${pv.n}, ${pv.title}</b></a>` : '';
-  const body = `<header class="cx-hero">
+  const crumb = `<div class="cx-crumb"><a href="courses.html#phase-${phase.n}">Phase ${phase.n}: ${phase.name}</a><i aria-hidden="true"></i><span>Course ${c.n} of ${COURSES.length}</span><i class="cx-lvl" aria-hidden="true"></i><span class="cx-lvl">${c.level}</span></div>`;
+  const strip = c.modules.filter(m => !/^welcome$/i.test(m.trim())).map(m => `<li>${m}</li>`).join('');   // the moving strip: this course's modules
+
+  const photoHero = `<header class="kx-hero">
+  <div class="kx-hero-glow"></div>
+  <div class="kx-hero-in">
+    <div class="kx-copy">
+      ${crumb}
+      <h1>${c.title}</h1>
+      <p class="kx-sub">${c.promise}</p>
+      <div class="kx-buy"><a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a><span class="micro">Or get all 9 courses in <a href="club.html">the Club</a> for ${PRICE(C.pricing.clubMonthly)}/mo</span></div>
+      <dl class="kx-stats">
+        <div><dt>${c.lessons}</dt><dd>Lessons</dd></div>
+        <div><dt>${c.modules.length}</dt><dd>Modules</dd></div>
+        <div><dt>${c.deliverables.length}</dt><dd>Tools</dd></div>
+      </dl>
+    </div>
+    <figure class="kx-shot"><img src="${photo}" alt="${attr(c.title)}, course ${c.n} of the Luxury Leasing Academy" width="1600" height="1002" fetchpriority="high"></figure>
+  </div>
+</header>
+<div class="kx-marquee" aria-label="What this course covers">
+  <div class="kx-marquee-track"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div>
+</div>`;
+  const boxHero = `<header class="cx-hero">
   <div class="wrap cx-hero-grid">
     <figure class="cx-stage"><div class="cx-box"><img src="img/c${c.n}-box.webp" alt="${attr(c.title)} course box" fetchpriority="high"></div></figure>
     <div>
@@ -613,7 +640,8 @@ function buildCourseDetail(c) {
       </dl>
     </div>
   </div>
-</header>
+</header>`;
+  const body = `${photo ? photoHero : boxHero}
 <section class="cx-who">
   <div class="wrap cx-split">
     <div class="rv"><div class="eyebrow">Who This Is For</div><h2>This course is built for you if</h2></div>
@@ -657,8 +685,8 @@ function buildCourseDetail(c) {
 </section>
 <script defer src="js/gsap.min.js"></script>
 <script defer src="js/ScrollTrigger.min.js"></script>
-<script defer src="js/course.js"></script>`;
-  write(`${c.slug}.html`, page(`${c.title} | ${C.brand.name}`, body, CSS_SHARED + '\n' + CSS_COURSE));
+${photo ? '<script defer src="js/club.js"></script>\n' : ''}<script defer src="js/course.js"></script>`;
+  write(`${c.slug}.html`, page(`${c.title} | ${C.brand.name}`, body, CSS_SHARED + '\n' + (photo ? CSS_CLUB + '\n' : '') + CSS_COURSE));
 }
 
 

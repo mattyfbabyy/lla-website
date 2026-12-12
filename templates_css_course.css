@@ -28,6 +28,12 @@ body{overflow-x:clip}
 .cx-stats dt{font-family:'Fraunces',serif;font-weight:600;font-size:44px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
 .cx-stats dd{margin:8px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--haze)}
 
+/* courses with a desk photo use the Club page's dark hero (kx- styles); these are the course-only touches on it */
+.kx-hero .cx-crumb{color:#A4937D}
+.kx-hero .cx-crumb a{color:var(--gold-bright)}
+.kx-hero .cx-crumb i{background:var(--gold-bright)}
+.kx-hero .cx-crumb + h1{font-size:clamp(38px,4.2vw,60px);text-wrap:balance}
+
 /* who it is for: three large statements, no boxes */
 .cx-who{background:var(--cream);padding:104px 0}
 .cx-split{display:grid;grid-template-columns:.8fr 1.2fr;gap:72px;align-items:start}
@@ -100,6 +106,7 @@ body{overflow-x:clip}
   .cx-stage::after{inset:10px;border-radius:210px 210px 12px 12px}
   .cx-box{top:11%;bottom:10%}
   .cx-crumb{margin-bottom:16px;letter-spacing:.15em}
+  .kx-hero .cx-crumb + h1{font-size:clamp(34px,9vw,44px)}
   .cx-crumb .cx-lvl{display:none}
   .cx-hero h1{font-size:clamp(36px,10vw,46px)}
   .cx-promise{font-size:18px;margin-bottom:26px}
