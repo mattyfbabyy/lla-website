@@ -23,7 +23,7 @@
     "ebookCover": "img/ebook-cover.png",
     "ebookHero": "img/step-ebook.jpg",
     "coursesHero": "img/step-courses.jpg",
-    "coursePhotos": { "c1": "img/c1-photo.webp", "c2": "img/c2-photo.webp" },
+    "coursePhotos": { "c1": "img/c1-photo.webp", "c2": "img/c2-photo.webp", "c3": "img/c3-photo.webp" },
     "playbookCover": "img/playbook-cover.png",
     "footerLogo": "img/badge-footer.png"
   },
