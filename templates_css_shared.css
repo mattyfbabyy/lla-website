@@ -318,3 +318,29 @@ footer{background:#211911;color:#B5A893;padding:64px 0 40px;font-size:14.5px}
 .leaseup-card-line{width:54px;height:2px;background:var(--gold);margin:22px auto}
 .leaseup-card-sub{color:#C9B89A;font-size:15.5px;line-height:1.6;margin:0}
 @media (max-width:900px){.leaseup-card{max-width:100%;padding:40px 32px}}
+
+/* ---------- launch: founders rate + coming-soon courses ---------- */
+.price-was{opacity:.55;font-weight:400;text-decoration-thickness:1px;margin-right:2px}
+.founders{max-width:34em;margin:18px 0 0;font-size:15px;line-height:1.55;color:#CBBFAE}
+.founders b{color:var(--gold-bright);font-weight:600}
+.soon{font-family:'Figtree',sans-serif;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze)}
+.wl{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;max-width:440px;margin:0}
+.wl-tag{font-family:'Figtree',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.wl-row{display:flex;gap:10px;width:100%}
+.wl-row[hidden],.wl p[hidden]{display:none}
+.wl input[type=email]{flex:1;min-width:0;height:54px;padding:0 20px;border-radius:999px;border:1px solid rgba(42,32,24,.22);background:var(--white);color:var(--espresso);font:inherit;font-size:16px}
+.wl input[type=email]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wl .btn{flex:none;height:54px;padding:0 28px!important;font-size:16px!important;margin:0!important;white-space:nowrap}
+.wl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.wl p{margin:0!important;font-size:14px!important;line-height:1.45;color:var(--haze)}
+.wl .wl-err{color:#B4442F}
+.wl .wl-done{font-size:16px!important;font-weight:600;color:var(--espresso)}
+.wl-dark .wl-tag{color:var(--gold-bright)}
+.wl-dark input[type=email]{background:rgba(255,253,249,.08);border-color:rgba(255,253,249,.28);color:var(--ivory)}
+.wl-dark input[type=email]::placeholder{color:#A4937D}
+.wl-dark p{color:#A4937D}
+.wl-dark .wl-err{color:#F0A08C}
+.wl-dark .wl-done{color:var(--ivory)}
+.wl-final{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
+.wl-final .wl{align-items:center;text-align:center}
+@media(max-width:560px){.wl{max-width:none}.wl-row{flex-direction:column}.wl input[type=email]{flex:none;width:100%}.wl .btn{width:100%}}

@@ -36,7 +36,8 @@
     "playbook": "$20",
     "clubAnnual": "$2,970",
     "coursesValue": "$7,000+",
-    "deliverablesValue": "$1,500"
+    "deliverablesValue": "$1,500",
+    "clubFounders": "$97"
   },
   "home": {
     "eyebrow": "Luxury Leasing Academy",
@@ -150,5 +151,10 @@
       "linkedin": "https://www.linkedin.com/company/luxuryleasingacademy/",
       "x": "https://x.com/Leasing_Academy"
     }
+  },
+  "launch": {
+    "foundersRate": true,
+    "liveCourses": [1],
+    "waitlistHook": "https://hooks.zapier.com/hooks/catch/26395726/A679dcwjA1fzxjEg/"
   }
 }

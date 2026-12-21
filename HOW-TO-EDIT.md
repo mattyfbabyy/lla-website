@@ -77,3 +77,17 @@ You probably removed a quote mark or a comma by accident. Vercel will keep your 
 - Course curriculum details
 
 Those are intentional. If you ever want a design change, that's a quick job for Claude.
+
+## Launch settings (founders rate and Coming Soon courses)
+
+These live at the bottom of `content.json` under `"launch"`:
+
+- `"liveCourses": [1]` lists the courses that can be bought today. Every other course shows
+  "Coming soon" with a notify-me signup instead of an Enroll button. When Course 2 is ready,
+  change it to `[1, 2]`. When all nine are ready, list all nine (or delete the line).
+- `"foundersRate": true` shows the Club at the founders price (`pricing.clubFounders`) with the
+  regular price (`pricing.clubMonthly`) crossed out. Change it to `false` when the founders rate ends.
+- The site only shows prices. What people are actually charged is set in the portal
+  (LifterLMS access plans), so change both at the same time.
+- Notify-me signups go to ActiveCampaign (Main List) with the tag `WAIT - Course N`, through the
+  Zapier workflow "LLA Course Waitlist Signup".

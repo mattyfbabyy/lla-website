@@ -6,6 +6,45 @@
 const { fs, path, ROOT, OUT, C, CSS_SHARED, CSS_HOME, CSS_HOME_SCROLL, CSS_COURSE, CSS_CLUB, CSS_CLUB_FAMILY, COURSES, PHASES } = require('./build-data.js');
 
 const PRICE = s => `<span class="price-ph">${s}</span>`;
+
+// Vercel Web Analytics: counts page views without cookies, so it does not depend on the cookie banner.
+// It has to be switched on once per project in the Vercel dashboard (Analytics tab); until then the script does nothing.
+const VERCEL_ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>`;
+
+// ---- Launch settings (content.json > launch) ----
+// liveCourses:  the course numbers that can be bought today. Every other course shows "Coming soon"
+//               with a notify-me signup instead of an Enroll button. Remove the setting and all nine are live.
+// foundersRate: true shows pricing.clubFounders as the Club price with pricing.clubMonthly struck through.
+//               Set it to false when the founders rate ends. The portal checkout price is set separately.
+// waitlistHook: where the notify-me signups are sent (a Zapier workflow that files them in ActiveCampaign).
+const LAUNCH = C.launch || {};
+const LIVE_COURSES = new Set(LAUNCH.liveCourses || COURSES.map(c => c.n));
+const isLive = c => LIVE_COURSES.has(c.n);
+const ALL_LIVE = COURSES.every(isLive);
+const FOUNDERS = !!(LAUNCH.foundersRate && C.pricing.clubFounders);
+const CLUB_NOW = PRICE(FOUNDERS ? C.pricing.clubFounders : C.pricing.clubMonthly);                                  // the price someone pays today
+const CLUB_WAS = FOUNDERS ? `<s class="price-was">${C.pricing.clubMonthly}</s> ` : '';                              // the regular price, struck through
+const CLUB_LINE = ALL_LIVE ? 'Or get all 9 courses in' : 'Or get every course as it opens in';                      // the line beside a course's buy button
+const FOUNDERS_NOTE = FOUNDERS ? `<p class="founders"><b>Founders rate.</b> Join now at ${C.pricing.clubFounders} a month and keep that price for as long as you stay a member. It goes to ${C.pricing.clubMonthly} when all nine courses are open.${ALL_LIVE ? '' : ` ${COURSES.filter(isLive).map(c => 'Course ' + c.n).join(' and ')} is open today. The rest open as each one is finished, and members get them the day they do.`}</p>` : '';
+// The notify-me signup shown in place of a buy button on a course that is not open yet.
+const waitlist = (c, cls = '') => `<form class="wl ${cls}" data-course="${c.n}" novalidate>
+  <span class="wl-tag">Coming soon</span>
+  <div class="wl-row"><input type="email" name="email" placeholder="Your email" autocomplete="email" aria-label="Email address" required><button class="btn btn-gold" type="submit">Notify Me</button></div>
+  <input class="wl-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="wl-note">One email, the day this course opens.</p>
+  <p class="wl-err" role="alert" hidden>Please enter a valid email address.</p>
+  <p class="wl-done" role="status" hidden>You're on the list. We'll email you the day it opens.</p>
+</form>`;
+const WAITLIST_JS = LAUNCH.waitlistHook ? `<script>(function(){var t0=Date.now();document.querySelectorAll('form.wl').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();
+var em=f.querySelector('input[type=email]'),hp=f.querySelector('.wl-hp'),err=f.querySelector('.wl-err'),v=(em.value||'').trim();
+if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)){err.hidden=false;em.focus();return;}
+err.hidden=true;
+var done=function(){document.querySelectorAll('form.wl').forEach(function(g){g.querySelector('.wl-row').hidden=true;g.querySelector('.wl-note').hidden=true;g.querySelector('.wl-err').hidden=true;g.querySelector('.wl-done').hidden=false;});};
+if(hp.value!==''||(Date.now()-t0)<3000){done();return;}
+var body=new URLSearchParams({email:v,course:f.getAttribute('data-course'),website:hp.value,page:location.pathname});
+try{window.gtag&&gtag('event','generate_lead',{method:'course_waitlist',course:f.getAttribute('data-course')});window.fbq&&fbq('track','Lead',{content_name:'Course '+f.getAttribute('data-course')+' waitlist'});}catch(x){}
+fetch(${JSON.stringify(LAUNCH.waitlistHook)},{method:'POST',mode:'no-cors',body:body}).finally(done);});});})();</script>` : '';
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">`;
 
@@ -164,6 +203,7 @@ ${shareMeta(title, meta)}
 ${FONTS}
 <style>${css || CSS_SHARED}</style>
 ${TRACKING}
+${VERCEL_ANALYTICS}
 </head>
 <body>
 ${nav()}
@@ -373,7 +413,7 @@ function buildHome() {
 function buildClub() {
   const cl = C.club;
   const join = C.links.clubCheckout;
-  const price = `${PRICE(C.pricing.clubMonthly)}`;
+  const price = CLUB_NOW;
   const two = n => String(n).padStart(2, '0');
   const courseList = COURSES.map(c => `<li><a href="${c.slug}.html"><b>${two(c.n)}</b>${c.title}</a></li>`).join('');
   // The five parts of the membership. [title, value tag, text, extra markup]
@@ -408,7 +448,8 @@ function buildClub() {
       <div class="eyebrow">${cl.eyebrow}</div>
       <h1>${highlight(cl.heroHeadline, cl.heroHighlight)}</h1>
       <p class="kx-sub">${cl.heroSub}</p>
-      <div class="kx-buy"><a href="${join}" class="btn btn-gold">Join the Club &middot;&nbsp;${price}/month</a><span class="micro">Cancel anytime. No contracts.</span></div>
+      <div class="kx-buy"><a href="${join}" class="btn btn-gold">Join the Club &middot;&nbsp;${CLUB_WAS}${price}/month</a><span class="micro">Cancel anytime. No contracts.</span></div>
+      ${FOUNDERS_NOTE}
       <dl class="kx-stats">
         <div><dt>${COURSES.length}</dt><dd>Courses</dd></div>
         <div><dt>300+</dt><dd>Lessons</dd></div>
@@ -426,7 +467,7 @@ function buildClub() {
     <div class="kx-side rv">
       <div class="eyebrow">The Value Stack</div>
       <h2>What you get the moment you join</h2>
-      <div class="kx-total"><div class="old">Total value if bought separately: <s>over ${C.pricing.totalValue}</s></div><div class="deal">Yours inside the Club for <b>${price}<small>/month</small></b></div></div>
+      <div class="kx-total"><div class="old">Total value if bought separately: <s>over ${C.pricing.totalValue}</s></div><div class="deal">Yours inside the Club for <b>${CLUB_WAS}${price}<small>/month</small></b></div></div>
       <a href="${join}" class="btn btn-gold">Join the Club</a>
     </div>
     <div class="kx-vals-wrap">
@@ -482,7 +523,7 @@ function buildClub() {
   <div class="wrap">
     <h2 class="rv">${cl.finalHeadline}</h2>
     <p class="rv">Every course. Weekly coaching. A community that closes.</p>
-    <a href="${join}" class="btn btn-gold rv" style="font-size:17px;padding:16px 38px">Join the Elite Leasing Club &middot;&nbsp;${price}/month</a>
+    <a href="${join}" class="btn btn-gold rv" style="font-size:17px;padding:16px 38px">Join the Elite Leasing Club &middot;&nbsp;${CLUB_WAS}${price}/month</a>
     <div class="micro rv">Not ready yet? <a href="ebook.html">Start with the free e-book.</a></div>
   </div>
 </section>
@@ -497,10 +538,10 @@ function buildClub() {
 // plus the few extras in templates_css_club_family.css (kf-).
 function buildCourses() {
   const two = n => String(n).padStart(2, '0');
-  const club = `${PRICE(C.pricing.clubMonthly)}`;
+  const club = CLUB_NOW;
   const lessons = COURSES.reduce((t, c) => t + c.lessons, 0);
   // One open row per course. The whole row is the link to that course's page.
-  const row = c => `<li class="kx-val"><span class="kx-tick">${two(c.n)}<i aria-hidden="true">${two(c.n)}</i></span><a class="kf-course" href="${c.slug}.html"><h3>${c.title}</h3><div class="kf-course-meta"><span>${c.level}</span><i aria-hidden="true"> &middot; </i><span>${c.lessons} lessons</span></div><p>${c.promise}</p><div class="kf-course-foot">${PRICE(c.price)}<span>Learn More &rarr;</span></div><img src="img/c${c.n}-box.webp" alt="${c.title} course box" width="679" height="1000" loading="lazy"></a></li>`;
+  const row = c => `<li class="kx-val"><span class="kx-tick">${two(c.n)}<i aria-hidden="true">${two(c.n)}</i></span><a class="kf-course" href="${c.slug}.html"><h3>${c.title}</h3><div class="kf-course-meta"><span>${c.level}</span><i aria-hidden="true"> &middot; </i><span>${c.lessons} lessons</span></div><p>${c.promise}</p><div class="kf-course-foot">${isLive(c) ? PRICE(c.price) : '<span class="soon">Coming soon</span>'}<span>Learn More &rarr;</span></div><img src="img/c${c.n}-box.webp" alt="${c.title} course box" width="679" height="1000" loading="lazy"></a></li>`;
   const phase = p => `<section class="kf-phase${p.n % 2 ? '' : ' alt'}" id="phase-${p.n}" aria-labelledby="phase-${p.n}-title">
   <div class="wrap kx-split">
     <div class="kx-side rv">
@@ -525,7 +566,7 @@ function buildCourses() {
     <div>
       <div class="eyebrow rv">${C.club.eyebrow}</div>
       <h2 class="rv">Want all nine?</h2>
-      <p class="kx-math-close">Club members get every course, weekly coaching, and the full deliverables vault for <strong>${club}/month</strong>.</p>
+      <p class="kx-math-close">Club members get every course, weekly coaching, and the full deliverables vault for <strong>${CLUB_WAS}${club}/month</strong>.</p>
       <a href="club.html" class="btn btn-gold rv">See the Club &rarr;</a>
     </div>
     <div class="kx-figs rv">
@@ -542,7 +583,7 @@ function buildCourses() {
       <div class="eyebrow">The Curriculum</div>
       <h1>Three phases.<br><em>One system.</em></h1>
       <p class="kx-sub">Nine courses, taken in order, from your first lease to a scaled rental business.</p>
-      <div class="kx-buy"><a href="#phase-1" class="btn btn-gold">Start with Phase 1</a><span class="micro">Or get all 9 courses in <a href="club.html">the Club</a> for ${club}/mo</span></div>
+      <div class="kx-buy"><a href="#phase-1" class="btn btn-gold">Start with Phase 1</a><span class="micro">${CLUB_LINE} <a href="club.html">the Club</a> for ${CLUB_WAS}${club}/mo</span></div>
       <dl class="kx-stats">
         <div><dt>${PHASES.length}</dt><dd>Phases</dd></div>
         <div><dt>${COURSES.length}</dt><dd>Courses</dd></div>
@@ -623,7 +664,7 @@ function buildCourseDetail(c) {
       ${crumb}
       <h1>${c.title}</h1>
       <p class="kx-sub">${c.promise}</p>
-      <div class="kx-buy"><a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a><span class="micro">Or get all 9 courses in <a href="club.html">the Club</a> for ${PRICE(C.pricing.clubMonthly)}/mo</span></div>
+      <div class="kx-buy">${isLive(c) ? `<a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a>` : waitlist(c, 'wl-dark')}<span class="micro">${CLUB_LINE} <a href="club.html">the Club</a> for ${CLUB_WAS}${CLUB_NOW}/mo</span></div>
       <dl class="kx-stats">
         <div><dt>${c.lessons}</dt><dd>Lessons</dd></div>
         <div><dt>${c.modules.length}</dt><dd>Modules</dd></div>
@@ -643,7 +684,7 @@ function buildCourseDetail(c) {
       <div class="cx-crumb"><a href="courses.html#phase-${phase.n}">Phase ${phase.n}: ${phase.name}</a><i aria-hidden="true"></i><span>Course ${c.n} of ${COURSES.length}</span><i class="cx-lvl" aria-hidden="true"></i><span class="cx-lvl">${c.level}</span></div>
       <h1>${c.title}</h1>
       <p class="cx-promise">${c.promise}</p>
-      <div class="cx-buy"><a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a><span class="alt">Or get all 9 courses in <a href="club.html">the Club</a> for ${PRICE(C.pricing.clubMonthly)}/mo</span></div>
+      <div class="cx-buy">${isLive(c) ? `<a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a>` : waitlist(c)}<span class="alt">${CLUB_LINE} <a href="club.html">the Club</a> for ${CLUB_WAS}${CLUB_NOW}/mo</span></div>
       <dl class="cx-stats">
         <div><dt>${c.lessons}</dt><dd>Lessons</dd></div>
         <div><dt>${c.modules.length}</dt><dd>Modules</dd></div>
@@ -689,14 +730,17 @@ function buildCourseDetail(c) {
 <section class="final">
   <div class="glow"></div>
   <div class="wrap">
-    <h2 class="rv">Take this course. Or take everything.</h2>
-    <p class="rv">This course: ${PRICE(c.price)} one-time. Every course plus weekly coaching: ${PRICE(C.pricing.clubMonthly)}/month.</p>
-    <div class="final-btns rv"><a href="${enroll}" class="btn btn-gold">Enroll in ${c.title}</a><a href="club.html" class="btn btn-ghost" style="border-color:var(--gold-bright);color:var(--gold-bright)">Join the Club</a></div>
+    ${isLive(c) ? `<h2 class="rv">Take this course. Or take everything.</h2>
+    <p class="rv">This course: ${PRICE(c.price)} one-time. Every course plus weekly coaching: ${CLUB_WAS}${CLUB_NOW}/month.</p>
+    <div class="final-btns rv"><a href="${enroll}" class="btn btn-gold">Enroll in ${c.title}</a><a href="club.html" class="btn btn-ghost" style="border-color:var(--gold-bright);color:var(--gold-bright)">Join the Club</a></div>`
+    : `<h2 class="rv">This course opens soon.</h2>
+    <p class="rv">Get one email the day it does. Or join the Club for ${CLUB_WAS}${CLUB_NOW}/month and get every course as it opens.</p>
+    <div class="wl-final rv">${waitlist(c, 'wl-dark')}<a href="club.html" class="btn btn-ghost" style="border-color:var(--gold-bright);color:var(--gold-bright)">Join the Club</a></div>`}
   </div>
 </section>
 <script defer src="js/gsap.min.js"></script>
 <script defer src="js/ScrollTrigger.min.js"></script>
-${photo ? '<script defer src="js/club.js"></script>\n' : ''}<script defer src="js/course.js"></script>`;
+${photo ? '<script defer src="js/club.js"></script>\n' : ''}<script defer src="js/course.js"></script>${isLive(c) ? '' : '\n' + WAITLIST_JS}`;
   write(`${c.slug}.html`, page(`${c.title} | ${C.brand.name}`, body, CSS_SHARED + '\n' + (photo ? CSS_CLUB + '\n' : '') + CSS_COURSE));
 }
 
@@ -1243,6 +1287,7 @@ var em=f.querySelector('input[type=email]');var body=new URLSearchParams({u:'5',
 ${FONTS}
 <style>${CSS_SHARED}${HUB_CSS}</style>
 ${TRACKING}
+${VERCEL_ANALYTICS}
 </head>
 <body>
 ${body}
