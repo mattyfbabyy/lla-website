@@ -267,30 +267,47 @@ const write = (name, html) => {
 };
 
 const THANKS_CSS = `
-.ty-wrap{max-width:660px;margin:0 auto;padding:0 28px}
-.ty-card{background:var(--white);border:1px solid rgba(185,137,47,.18);border-radius:18px;padding:34px 32px;text-align:left;box-shadow:0 20px 50px rgba(42,32,24,.07)}
+.ty{padding:64px 0 92px}
+.ty-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "card" "note";gap:30px;max-width:660px;margin:0 auto;padding:0 28px}
+.ty-head{grid-area:head;text-align:center}
+.ty-head h1{font-size:clamp(32px,4.2vw,48px);margin-bottom:16px}
+.ty-head p{color:var(--espresso-soft);font-size:17.5px;max-width:560px;margin:0 auto}
+.ty-card{grid-area:card;background:var(--white);border:1px solid rgba(185,137,47,.18);border-radius:18px;padding:34px 32px;text-align:left;box-shadow:0 20px 50px rgba(42,32,24,.07)}
 .ty-card h2{font-size:23px;margin-bottom:2px}
-.ty-sender{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--cream);border-radius:12px;padding:13px 18px;margin:16px 0 22px;font-size:15px;color:var(--espresso-soft)}
-.ty-sender b{color:var(--espresso)}
+.ty-sender{display:grid;gap:5px;background:var(--cream);border-radius:12px;padding:14px 18px;margin:16px 0 22px;font-size:15px;color:var(--espresso-soft)}
 .ty-sender .lbl{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--haze)}
+.ty-sender .who{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.ty-sender b{color:var(--espresso)}
 .ty-steps{list-style:none;counter-reset:tystep}
 .ty-steps li{position:relative;padding:15px 0 15px 48px;border-top:1px solid rgba(185,137,47,.14);font-size:16px;color:var(--espresso-soft);line-height:1.55}
 .ty-steps li:first-child{border-top:none}
+.ty-steps li:last-child{padding-bottom:0}
 .ty-steps li strong{color:var(--espresso);font-weight:600}
 .ty-steps li::before{counter-increment:tystep;content:counter(tystep);position:absolute;left:0;top:14px;width:31px;height:31px;border-radius:50%;background:linear-gradient(120deg,var(--gold),var(--gold-bright));color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 13px rgba(185,137,47,.3)}
-.ty-cta{text-align:center;margin-top:28px}
-.ty-note{font-size:14.5px;color:var(--haze);margin:20px auto 0;text-align:center;max-width:560px;line-height:1.55}
+.ty-cta{margin-top:26px}
+.ty-cta .btn{display:block;text-align:center;font-size:16px;padding:15px 24px}
+.ty-note{grid-area:note;font-size:14.5px;color:var(--haze);margin:0 auto;text-align:center;max-width:560px;line-height:1.6}
 .ty-note a{color:var(--gold);font-weight:600;text-decoration:underline}
-@media(max-width:600px){.ty-card{padding:26px 22px}.ty-wrap{padding:0 20px}}
+@media(min-width:980px){
+.ty{padding:104px 0 128px}
+.ty-grid{max-width:1160px;grid-template-columns:minmax(0,1fr) minmax(0,540px);grid-template-rows:auto 1fr;grid-template-areas:"head card" "note card";column-gap:84px;row-gap:28px;align-items:start}
+.ty-head{text-align:left;padding-top:22px}
+.ty-head h1{font-size:clamp(42px,3.8vw,56px);line-height:1.08;margin-bottom:20px}
+.ty-head p{font-size:19px;line-height:1.55;max-width:470px;margin:0}
+.ty-note{text-align:left;margin:0;max-width:470px;padding-top:26px;border-top:1px solid rgba(185,137,47,.22)}
+.ty-card{padding:38px 36px}
+}
+@media(max-width:600px){.ty{padding:44px 0 72px}.ty-card{padding:26px 22px}.ty-grid{padding:0 20px;gap:26px}}
 `;
 
 function tyShell(o){
-  const sender = `<div class="ty-sender"><span class="lbl">Look for</span><b>${C.brand.name}</b><span>&middot;</span><span>${C.brand.contactEmail}</span></div>`;
+  const sender = `<div class="ty-sender"><span class="lbl">Look for an email from</span><span class="who"><b>${C.brand.name}</b><span>${C.brand.contactEmail}</span></span></div>`;
   const stepsHtml = o.steps.map(s => `<li>${s}</li>`).join('');
-  const ctaHtml = o.cta ? `<div class="ty-cta"><a href="${o.cta.href}" class="btn btn-gold" style="font-size:16px;padding:14px 32px">${o.cta.label}</a></div>` : '';
+  const ctaHtml = o.cta ? `<div class="ty-cta"><a href="${o.cta.href}" class="btn btn-gold">${o.cta.label}</a></div>` : '';
   const noteHtml = o.note ? `<div class="ty-note">${o.note}</div>` : '';
-  return `<header class="confirm"><div class="wrap"><div class="eyebrow rv in">${o.eyebrow}</div><h1 class="rv in">${o.h1}</h1><p class="rv in">${o.intro}</p></div></header>
-<section class="section" style="padding-top:14px"><div class="ty-wrap rv">
+  // Phones: heading, card, note stacked and centred. Wide screens: heading and note on the left, card on the right.
+  return `<section class="ty"><div class="ty-grid">
+  <header class="ty-head"><div class="eyebrow">${o.eyebrow}</div><h1>${o.h1}</h1><p>${o.intro}</p></header>
   <div class="ty-card">
     <h2>${o.inboxTitle}</h2>
     ${sender}
@@ -867,7 +884,7 @@ const EVT = (name, params) => `<script>try{window.gtag&&gtag('event','${name}',$
 // ---------- THANKS ----------
 function buildThanks() {
   const steps = [
-    `<strong>Give it a couple of minutes.</strong> Your first email is on its way and usually arrives within five minutes.`,
+    `<strong>Give it a couple of minutes.</strong> It usually arrives within five.`,
     `<strong>Don't see it?</strong> Check your spam or junk folder, and if you use Gmail, look under the Promotions tab.`,
     `<strong>Never miss the next one.</strong> Drag the email into your main inbox and add ${C.brand.contactEmail} to your contacts.`
   ];
@@ -876,7 +893,7 @@ function buildThanks() {
     eyebrow: "You're In",
     h1: "You're on the list. Now check your inbox.",
     intro: "Thanks for signing up. Your first email from Luxury Leasing Academy is on its way right now.",
-    inboxTitle: "One quick step so it reaches you",
+    inboxTitle: "Make sure it reaches you",
     steps,
     note: `Grabbed the free e-book? Your download link is inside that first email. Joined The Lease Up? Your first issue lands this Sunday. Questions anytime: <a href="mailto:${C.brand.contactEmail}">${C.brand.contactEmail}</a>.`,
     secondary
