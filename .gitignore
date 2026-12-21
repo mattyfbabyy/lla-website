@@ -1,0 +1,2 @@
+# Build output. Vercel creates this folder by running build.js on every deploy.
+public/
