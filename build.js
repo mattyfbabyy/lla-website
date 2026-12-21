@@ -702,7 +702,7 @@ function buildCourseDetail(c) {
 </section>
 <section class="cx-cur">
   <div class="wrap cx-split">
-    <div class="cx-side rv"><div class="eyebrow">The Curriculum</div><h2>What you'll learn</h2><p>${c.modules.length} modules, ${c.lessons} lessons. Slide-based video lessons you can take at your own pace.</p><a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a></div>
+    <div class="cx-side rv"><div class="eyebrow">The Curriculum</div><h2>What you'll learn</h2><p>${c.modules.length} modules, ${c.lessons} lessons. Slide-based video lessons you can take at your own pace.</p>${isLive(c) ? `<a href="${enroll}" class="btn btn-gold">Enroll Now &middot;&nbsp;${PRICE(c.price)}</a>` : waitlist(c)}</div>
     <div class="cx-mods-wrap">
       <span class="cx-mod-line" aria-hidden="true"></span>
       <ol class="cx-mods">
