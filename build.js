@@ -205,7 +205,16 @@ const applyOgCard = (name, html) => {
     .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${card}">`);
 };
 
+// Every internal link uses the clean address (/courses, not courses.html). Vercel serves the
+// clean address either way, but a link to the .html form sends visitors and Google through a
+// redirect first. Files are still written as name.html; only the links change.
+const cleanLinks = html => html
+  .replace(/(href=["'])\/?index\.html(?=["'#?])/g, '$1/')
+  .replace(/(href=["'])\/?((?:blog\/)?[a-z0-9-]+)\.html(?=["'#?])/g, '$1/$2')
+  .replace(/(location\.href=')\/?([a-z0-9-]+)\.html(?=')/g, '$1/$2');
+
 const write = (name, html) => {
+  html = cleanLinks(html);
   const url = urlForFile(name);
   let head = '';
   if (!html.includes('rel="canonical"')) head += `\n<link rel="canonical" href="${url}">`;
@@ -1374,7 +1383,7 @@ ${SUB_BOX}
       url: `${SITE_URL}/blog/${a.slug}`,
       image: heroOk && a.heroImage ? `${SITE_URL}${a.heroImage}` : null
     }));
-    fs.writeFileSync(path.join(OUT, 'blog', `${a.slug}.html`), html);
+    fs.writeFileSync(path.join(OUT, 'blog', `${a.slug}.html`), cleanLinks(html));
     SITEMAP_URLS.push({ url: `${SITE_URL}/blog/${a.slug}`, lastmod: a.date });
     console.log('  built blog/' + a.slug + '.html');
   }
@@ -1390,7 +1399,7 @@ ${a._heroOk?`<div class="bc-img"><img src="${a.heroImage}" alt="${a.heroAlt||''}
     desc: 'One sharp leasing idea at a time. Strategy, scripts, and systems for agents who treat rentals like a real business.',
     url: `${SITE_URL}/blog`
   }));
-  fs.writeFileSync(path.join(OUT, 'blog', 'index.html'), idxHtml);
+  fs.writeFileSync(path.join(OUT, 'blog', 'index.html'), cleanLinks(idxHtml));
   SITEMAP_URLS.push({ url: `${SITE_URL}/blog` });
   console.log('  built blog/index.html');
 }
