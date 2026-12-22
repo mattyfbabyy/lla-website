@@ -93,4 +93,7 @@ These live at the bottom of `content.json` under `"launch"`:
 - The site only shows prices. What people are actually charged is set in the portal
   (LifterLMS access plans), so change both at the same time.
 - Notify-me signups go to ActiveCampaign (Main List) with the tag `WAIT - Course N`, through the
-  Zapier workflow "LLA Course Waitlist Signup".
+  Zapier workflow "LLA Course Waitlist Signup". The form sends them to the site's own function
+  (`api/waitlist.js`), which passes them to Zapier. The Zapier address is stored in Vercel as the
+  environment variable `WAITLIST_HOOK_URL` (lla-site > Settings > Environment Variables) and must
+  never be written in this repo. To change it, edit that variable in Vercel and redeploy.

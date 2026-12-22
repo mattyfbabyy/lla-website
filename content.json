@@ -156,6 +156,6 @@
     "foundersRate": true,
     "liveCourses": [1],
     "newsletterLive": false,
-    "waitlistHook": "https://hooks.zapier.com/hooks/catch/26395726/A679dcwjA1fzxjEg/"
+    "waitlistHook": "/api/waitlist"
   }
 }
