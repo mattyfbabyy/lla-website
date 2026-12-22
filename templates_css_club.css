@@ -63,6 +63,9 @@ body{overflow-x:clip}
 .kx-courses a{display:flex;gap:12px;align-items:baseline;padding:11px 0;font-size:15.5px;font-weight:600;color:var(--espresso);transition:color .2s}
 .kx-courses a:hover{color:var(--gold)}
 .kx-courses b{font-family:'Fraunces',serif;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.kx-courses .kx-ct{flex:1}
+.kx-courses .kx-state{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--haze);white-space:nowrap}
+.kx-courses .kx-state.open{color:var(--gold)}
 
 /* who it is for, and who it is not for */
 .kx-who{background:var(--cream);padding:104px 0}
