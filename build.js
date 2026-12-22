@@ -17,7 +17,9 @@ const VERCEL_ANALYTICS = `<script>window.va=window.va||function(){(window.vaq=wi
 //               with a notify-me signup instead of an Enroll button. Remove the setting and all nine are live.
 // foundersRate: true shows pricing.clubFounders as the Club price with pricing.clubMonthly struck through.
 //               Set it to false when the founders rate ends. The portal checkout price is set separately.
-// waitlistHook: where the notify-me signups are sent (a Zapier workflow that files them in ActiveCampaign).
+// waitlistHook: where the notify-me signups are sent. It is the site's own function, api/waitlist.js, which
+//               passes them to a Zapier workflow that files them in ActiveCampaign. The Zapier address is
+//               kept in Vercel (WAITLIST_HOOK_URL), never in this repo.
 const LAUNCH = C.launch || {};
 const LIVE_COURSES = new Set(LAUNCH.liveCourses || COURSES.map(c => c.n));
 const isLive = c => LIVE_COURSES.has(c.n);
@@ -51,7 +53,7 @@ var done=function(){document.querySelectorAll('form.wl').forEach(function(g){g.q
 if(hp.value!==''||(Date.now()-t0)<3000){done();return;}
 var body=new URLSearchParams({email:v,course:f.getAttribute('data-course'),website:hp.value,page:location.pathname});
 try{window.gtag&&gtag('event','generate_lead',{method:'course_waitlist',course:f.getAttribute('data-course')});window.fbq&&fbq('track','Lead',{content_name:'Course '+f.getAttribute('data-course')+' waitlist'});}catch(x){}
-fetch(${JSON.stringify(LAUNCH.waitlistHook)},{method:'POST',mode:'no-cors',body:body}).finally(done);});});})();</script>` : '';
+fetch(${JSON.stringify(LAUNCH.waitlistHook)},{method:'POST',body:body}).finally(done);});});})();</script>` : '';
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">`;
 
