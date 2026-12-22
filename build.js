@@ -27,6 +27,9 @@ const CLUB_NOW = PRICE(FOUNDERS ? C.pricing.clubFounders : C.pricing.clubMonthly
 const CLUB_WAS = FOUNDERS ? `<s class="price-was">${C.pricing.clubMonthly}</s> ` : '';                              // the regular price, struck through
 const CLUB_LINE = ALL_LIVE ? 'Or get all 9 courses in' : 'Or get every course as it opens in';                      // the line beside a course's buy button
 const FOUNDERS_NOTE = FOUNDERS ? `<p class="founders"><b>Founders rate.</b> Join now at ${C.pricing.clubFounders} a month and keep that price for as long as you stay a member. It goes to ${C.pricing.clubMonthly} when all nine courses are open.${ALL_LIVE ? '' : ` ${COURSES.filter(isLive).map(c => 'Course ' + c.n).join(' and ')} is open today. The rest open as each one is finished, and members get them the day they do.`}</p>` : '';
+// While some courses are still to open, the Club page says which are open today.
+const OPEN_NAMES = COURSES.filter(isLive).map(c => 'Course ' + c.n).join(' and ');
+const OPEN_VERB = COURSES.filter(isLive).length === 1 ? 'is' : 'are';
 // The notify-me signup shown in place of a buy button on a course that is not open yet.
 const waitlist = (c, cls = '') => `<form class="wl ${cls}" data-course="${c.n}" novalidate>
   <span class="wl-tag">Coming soon</span>
@@ -432,10 +435,14 @@ function buildClub() {
   const join = C.links.clubCheckout;
   const price = CLUB_NOW;
   const two = n => String(n).padStart(2, '0');
-  const courseList = COURSES.map(c => `<li><a href="${c.slug}.html"><b>${two(c.n)}</b>${c.title}</a></li>`).join('');
+  // Until every course is open, each one in the list is marked open or coming soon.
+  const courseTag = c => ALL_LIVE ? '' : `<span class="kx-state${isLive(c) ? ' open' : ''}">${isLive(c) ? 'Open now' : 'Coming soon'}</span>`;
+  const courseList = COURSES.map(c => `<li><a href="${c.slug}.html"><b>${two(c.n)}</b><span class="kx-ct">${c.title}</span>${courseTag(c)}</a></li>`).join('');
+  const heroSub = ALL_LIVE ? cl.heroSub : cl.heroSub.replace(/^All 9 courses\./, 'All 9 courses, opening one at a time.');
+  const coursesText = 'The complete curriculum, in order, from your first lease to a scaled rental business. 300+ lessons.' + (ALL_LIVE ? '' : ` ${OPEN_NAMES} ${OPEN_VERB} open now. The rest open one at a time, and each is yours the day it opens.`);
   // The five parts of the membership. [title, value tag, text, extra markup]
   const vals = [
-    ['All 9 courses, full access', `${C.pricing.coursesValue} value`, 'The complete curriculum, in order, from your first lease to a scaled rental business. 300+ lessons.', `<ul class="kx-courses">${courseList}</ul>`],
+    ['All 9 courses, full access', `${C.pricing.coursesValue} value`, coursesText, `<ul class="kx-courses">${courseList}</ul>`],
     ['Weekly live strategy sessions', '', "Real coaching on what's working right now. Bring your deals, your objections, your stuck points. Leave with answers.", ''],
     ['The private community', '', 'Agents who close, sharing scripts, wins, and market intel. No spectators.', ''],
     ['The complete deliverables vault', `${C.pricing.deliverablesValue} value`, 'Done-for-you tools that replace years of trial and error: the 30-Day Action Plan, the Building Bible, the Objection Handling Playbook, the Follow-Up Script Vault, the Content Repurposing Flowchart, the Income Tracker &amp; Commission Forecast, and dozens more.', ''],
@@ -464,7 +471,7 @@ function buildClub() {
     <div class="kx-copy">
       <div class="eyebrow">${cl.eyebrow}</div>
       <h1>${highlight(cl.heroHeadline, cl.heroHighlight)}</h1>
-      <p class="kx-sub">${cl.heroSub}</p>
+      <p class="kx-sub">${heroSub}</p>
       <div class="kx-buy"><a href="${join}" class="btn btn-gold">Join the Club &middot;&nbsp;${CLUB_WAS}${price}/month</a><span class="micro">Cancel anytime. No contracts.</span></div>
       ${FOUNDERS_NOTE}
       <dl class="kx-stats">
@@ -924,7 +931,7 @@ function buildPurchaseThanks() {
     inboxTitle: "How to get started",
     steps: [
       `<strong>Check your email for your receipt and login details.</strong> Give it a few minutes to arrive.`,
-      `<strong>Log in to unlock everything.</strong> All nine courses, weekly coaching, and the community are waiting behind the Student Login.`,
+      ALL_LIVE ? `<strong>Log in to unlock everything.</strong> All nine courses, weekly coaching, and the community are waiting behind the Student Login.` : `<strong>Log in to get started.</strong> ${OPEN_NAMES}, weekly coaching, and the community are waiting behind the Student Login. Each new course appears there the day it opens.`,
       `<strong>Don't see the email?</strong> Check spam, junk, and Gmail's Promotions tab, then add ${C.brand.contactEmail} to your contacts.`
     ],
     cta: { href: C.brand.portalUrl, label: "Enter the Club" },
@@ -1111,6 +1118,7 @@ function buildLegal() {
 <li>Advertising cookies (e.g., Facebook Pixel) to deliver relevant ads and measure campaign effectiveness</li>
 </ul>
 <p>You can manage cookie preferences through your browser settings. Disabling certain cookies may affect Site functionality.</p>
+<p>We also count visits to the Site with Vercel Web Analytics. It does not use cookies and does not identify you personally.</p>
 <h2>2. How We Use Your Information</h2>
 <p>We use the information we collect to:</p>
 <ul>
@@ -1132,6 +1140,7 @@ function buildLegal() {
 <li>ActiveCampaign: email marketing and automation</li>
 <li>Zapier: workflow automation</li>
 <li>LifterLMS / WordPress: course delivery and website hosting</li>
+<li>Vercel: website hosting and anonymous visit counts</li>
 <li>Google Analytics: website analytics</li>
 <li>Meta (Facebook/Instagram): advertising and retargeting</li>
 </ul>
