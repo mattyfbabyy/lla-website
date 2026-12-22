@@ -87,6 +87,9 @@ These live at the bottom of `content.json` under `"launch"`:
   change it to `[1, 2]`. When all nine are ready, list all nine (or delete the line).
 - `"foundersRate": true` shows the Club at the founders price (`pricing.clubFounders`) with the
   regular price (`pricing.clubMonthly`) crossed out. Change it to `false` when the founders rate ends.
+- `"newsletterLive": false` is for the time before The Lease Up sends its first issue. The site says
+  the newsletter is launching soon instead of promising an issue this Sunday. Change it to `true`
+  the week the first issue goes out.
 - The site only shows prices. What people are actually charged is set in the portal
   (LifterLMS access plans), so change both at the same time.
 - Notify-me signups go to ActiveCampaign (Main List) with the tag `WAIT - Course N`, through the

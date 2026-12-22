@@ -27,6 +27,10 @@ const CLUB_NOW = PRICE(FOUNDERS ? C.pricing.clubFounders : C.pricing.clubMonthly
 const CLUB_WAS = FOUNDERS ? `<s class="price-was">${C.pricing.clubMonthly}</s> ` : '';                              // the regular price, struck through
 const CLUB_LINE = ALL_LIVE ? 'Or get all 9 courses in' : 'Or get every course as it opens in';                      // the line beside a course's buy button
 const FOUNDERS_NOTE = FOUNDERS ? `<p class="founders"><b>Founders rate.</b> Join now at ${C.pricing.clubFounders} a month and keep that price for as long as you stay a member. It goes to ${C.pricing.clubMonthly} when all nine courses are open.${ALL_LIVE ? '' : ` ${COURSES.filter(isLive).map(c => 'Course ' + c.n).join(' and ')} is open today. The rest open as each one is finished, and members get them the day they do.`}</p>` : '';
+// newsletterLive: false while The Lease Up has not sent its first issue. The site then says it is
+//               launching soon instead of promising an issue this Sunday. Set it to true (or delete it) at launch.
+const NEWS_LIVE = LAUNCH.newsletterLive !== false;
+const NEWS_MICRO = NEWS_LIVE ? 'Every Sunday. Unsubscribe anytime.' : 'Launching soon. Unsubscribe anytime.';
 // While some courses are still to open, the Club page says which are open today.
 const OPEN_NAMES = COURSES.filter(isLive).map(c => 'Course ' + c.n).join(' and ');
 const OPEN_VERB = COURSES.filter(isLive).length === 1 ? 'is' : 'are';
@@ -866,7 +870,7 @@ function buildLeaseUp() {
         <input type="email" name="email" placeholder="Your best email" required>
         <button class="btn btn-gold" type="submit">${l.formButton}</button>
       </form>
-      <div class="form-micro">Every Sunday. Unsubscribe anytime.</div>
+      <div class="form-micro">${NEWS_MICRO}</div>
     </div>
     <div class="leaseup-art rv in">
       <div class="leaseup-card">
@@ -881,7 +885,7 @@ function buildLeaseUp() {
 <hr class="horizon">
 <section class="section"><div class="wrap"><div class="section-head rv"><div class="eyebrow">What You'll Get</div><h2>Every issue, something you can use Monday</h2></div><ul class="bullets rv" style="max-width:740px"><li>The lead gen move that's working <strong>right now</strong>, not last year</li><li>Scripts and templates you can copy straight into your next conversation</li><li>How top agents are positioning their brand to attract clients</li><li>Market shifts and what they mean for your commissions</li></ul></div></section>
 <section class="band"><div class="glow"></div><div class="wrap" style="position:relative;max-width:760px"><h2 class="rv">${l.bandLine1}</h2><p class="rv">${l.bandLine2}</p></div></section>
-<section class="section center"><div class="wrap"><div class="section-head rv"><div class="eyebrow">Join Free</div><h2>Get The Lease Up this Sunday</h2></div><form class="optform optform-stack rv" data-newsletter><input type="text" name="firstname" placeholder="First name" required><input type="email" name="email" placeholder="Your best email" required><button class="btn btn-gold" type="submit">${l.formButton}</button></form><div class="form-micro rv">Every Sunday. Unsubscribe anytime.</div></div></section>`;
+<section class="section center"><div class="wrap"><div class="section-head rv"><div class="eyebrow">Join Free</div><h2>${NEWS_LIVE ? 'Get The Lease Up this Sunday' : 'Be on the list for the first issue'}</h2></div><form class="optform optform-stack rv" data-newsletter><input type="text" name="firstname" placeholder="First name" required><input type="email" name="email" placeholder="Your best email" required><button class="btn btn-gold" type="submit">${l.formButton}</button></form><div class="form-micro rv">${NEWS_MICRO}</div></div></section>`;
   write('the-lease-up.html', page(`The Lease Up | ${C.brand.name}`, body, CSS_SHARED));
 }
 
@@ -902,7 +906,7 @@ function buildThanks() {
     intro: "Thanks for signing up. Your first email from Luxury Leasing Academy is on its way right now.",
     inboxTitle: "Make sure it reaches you",
     steps,
-    note: `Grabbed the free e-book? Your download link is inside that first email. Joined The Lease Up? Your first issue lands this Sunday. Questions anytime: <a href="mailto:${C.brand.contactEmail}">${C.brand.contactEmail}</a>.`,
+    note: `Grabbed the free e-book? Your download link is inside that first email. Joined The Lease Up? ${NEWS_LIVE ? 'Your first issue lands this Sunday.' : 'It launches soon, and your first issue arrives the day it does.'} Questions anytime: <a href="mailto:${C.brand.contactEmail}">${C.brand.contactEmail}</a>.`,
     secondary
   });
   write('thanks.html', page(`You're In | ${C.brand.name}`, body + EVT('generate_lead',{method:'email_optin'}), CSS_SHARED + THANKS_CSS));
