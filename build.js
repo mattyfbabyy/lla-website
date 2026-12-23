@@ -52,12 +52,13 @@ err.hidden=true;
 var done=function(){document.querySelectorAll('form.wl').forEach(function(g){g.querySelector('.wl-row').hidden=true;g.querySelector('.wl-note').hidden=true;g.querySelector('.wl-err').hidden=true;g.querySelector('.wl-done').hidden=false;});};
 if(hp.value!==''||(Date.now()-t0)<3000){done();return;}
 var body=new URLSearchParams({email:v,course:f.getAttribute('data-course'),website:hp.value,page:location.pathname});
-try{window.gtag&&gtag('event','generate_lead',{method:'course_waitlist',course:f.getAttribute('data-course')});window.fbq&&fbq('track','Lead',{content_name:'Course '+f.getAttribute('data-course')+' waitlist'});}catch(x){}
+try{window.gtag&&gtag('event','generate_lead',{method:'course_waitlist',course:f.getAttribute('data-course')});window.fbq&&fbq('track','Lead',{content_name:'Course '+f.getAttribute('data-course')+' waitlist'});window.ttq&&ttq.track('Lead',{description:'Course '+f.getAttribute('data-course')+' waitlist'});}catch(x){}
 fetch(${JSON.stringify(LAUNCH.waitlistHook)},{method:'POST',body:body}).finally(done);});});})();</script>` : '';
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">`;
 
-// Analytics + advertising tags (mirrors the portal: GA4 + Meta Pixel).
+// Analytics + advertising tags: GA4, Meta Pixel and TikTok Pixel. All three wait for the cookie banner.
+const TIKTOK_PIXEL = 'DCM5PC3C77U5RM1TB6CG'; // pixel "luxuryleasingacademy.com" in TikTok Events Manager
 // GA4 G-0EJWTZD0T9 with cross-domain linking between the marketing site and the portal.
 const TRACKING = `<!-- Google tag (gtag.js) - GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0EJWTZD0T9"></script>
@@ -77,10 +78,23 @@ if(!window.__llaConsented){fbq('consent','revoke');}
 fbq('init', '2652339411805018');
 fbq('track', 'PageView');
 </script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2652339411805018&ev=PageView&noscript=1"/></noscript>`;
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2652339411805018&ev=PageView&noscript=1"/></noscript>
+<!-- TikTok Pixel -->
+<script>
+!function (w, d, t) {
+  w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
+var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
+;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
+  // Consent: nothing is shared with TikTok until the visitor accepts cookies. Events wait in a queue until then.
+  var c=null;try{c=localStorage.getItem('lla_cookie_consent');}catch(x){}
+  if(c!=='accepted'){ttq.holdConsent();if(c==='declined'){ttq.revokeConsent();}}
+  ttq.load('${TIKTOK_PIXEL}');
+  ttq.page();
+}(window, document, 'ttq');
+</script>`;
 
 // Cookie consent: brand-matched, Accept/Decline, remembers the choice, and actually
-// gates GA4 + Meta Pixel via Consent Mode. Shows once; returning visitors keep their choice.
+// gates GA4, the Meta Pixel and the TikTok Pixel. Shows once; returning visitors keep their choice.
 const COOKIE = `<div id="cookie-bar" role="dialog" aria-label="Cookie notice" style="display:none">
 <style>
 #cookie-bar{position:fixed;left:18px;bottom:18px;z-index:80;max-width:340px;background:#FFFDF9;border:1px solid rgba(185,137,47,.28);border-radius:14px;box-shadow:0 16px 40px rgba(42,32,24,.16);padding:15px 17px;font-family:'Figtree',sans-serif}
@@ -106,7 +120,8 @@ const COOKIE = `<div id="cookie-bar" role="dialog" aria-label="Cookie notice" st
 window.__llaCookie=function(ok){try{localStorage.setItem(K,ok?'accepted':'declined');}catch(e){}
 if(ok){window.__llaConsented=true;
 if(window.gtag)gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
-if(window.fbq){fbq('consent','grant');}}
+if(window.fbq){fbq('consent','grant');}
+if(window.ttq){ttq.grantConsent();}}else if(window.ttq){ttq.revokeConsent();}
 var b=el();if(b)b.style.display='none';};
 try{if(!localStorage.getItem(K)){var b=el();if(b)b.style.display='block';}}catch(e){var b2=el();if(b2)b2.style.display='block';}})();
 </script>`;
@@ -894,16 +909,18 @@ function buildLeaseUp() {
 // Fires a GA4 event on load (consent-aware via Consent Mode; safe if gtag is blocked)
 const EVT = (name, params) => `<script>try{window.gtag&&gtag('event','${name}',${JSON.stringify(params||{})});}catch(e){}</script>`;
 
-// Fires a Meta Pixel standard event on load so Meta can count sign-ups and purchases, and optimise ads toward them.
+// Fires a standard event on load to the Meta Pixel and the TikTok Pixel, so each can count sign-ups and purchases.
 // Sent once per browser session, so reloading a thank-you page does not count twice. Like every Meta call on the
 // site it only leaves the browser after the visitor has accepted cookies.
-const META_EVT = (name, params, key) => `<script>try{(function(){var k='lla_px_${key}';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}window.fbq&&fbq('track','${name}',${JSON.stringify(params||{})});})();}catch(e){}</script>`;
+// TikTok gets the same event under the same name, with the fields its Purchase event expects.
+const TT_PARAMS = p => { const o = {}; if (p.value != null) { o.value = p.value; o.currency = p.currency; o.content_type = 'product'; o.quantity = 1; } if (p.content_ids) o.content_id = p.content_ids[0]; if (p.content_name) o.description = p.content_name; return o; };
+const META_EVT = (name, params, key) => `<script>try{(function(){var k='lla_px_${key}';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}window.fbq&&fbq('track','${name}',${JSON.stringify(params||{})});window.ttq&&ttq.track('${name}',${JSON.stringify(TT_PARAMS(params||{}))});})();}catch(e){}</script>`;
 const USD = s => Number(String(s).replace(/[^0-9.]/g, ''));
 // The course thank-you page is shared by all nine courses. The portal sends buyers to /thank-you-course?course=N,
 // and the page looks up that course's price. Without the number it falls back to the one open course, if there is only one.
 const COURSE_PX = Object.fromEntries(COURSES.map(c => [c.n, { v: USD(c.price), t: c.title }]));
 const ONLY_LIVE = COURSES.filter(isLive).length === 1 ? COURSES.filter(isLive)[0].n : 0;
-const META_COURSE_PURCHASE = `<script>try{(function(){var C=${JSON.stringify(COURSE_PX)},n=new URLSearchParams(location.search).get('course');if(!C[n])n=${ONLY_LIVE}||'';var k='lla_px_course_'+(n||'any');try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}var p={currency:'USD',content_type:'product',content_category:'Course',value:C[n]?C[n].v:${USD(C.pricing.courseDefault)}};if(C[n]){p.content_name='Course '+n+': '+C[n].t;p.content_ids=['course-'+n];}window.fbq&&fbq('track','Purchase',p);})();}catch(e){}</script>`;
+const META_COURSE_PURCHASE = `<script>try{(function(){var C=${JSON.stringify(COURSE_PX)},n=new URLSearchParams(location.search).get('course');if(!C[n])n=${ONLY_LIVE}||'';var k='lla_px_course_'+(n||'any');try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}var p={currency:'USD',content_type:'product',content_category:'Course',value:C[n]?C[n].v:${USD(C.pricing.courseDefault)}};if(C[n]){p.content_name='Course '+n+': '+C[n].t;p.content_ids=['course-'+n];}window.fbq&&fbq('track','Purchase',p);var q={value:p.value,currency:'USD',content_type:'product',quantity:1};if(C[n]){q.content_id='course-'+n;q.description=p.content_name;}window.ttq&&ttq.track('Purchase',q);})();}catch(e){}</script>`;
 
 // ---------- THANKS ----------
 function buildThanks() {
@@ -1132,7 +1149,7 @@ function buildLegal() {
 <ul>
 <li>Essential cookies required for Site functionality</li>
 <li>Analytics cookies (e.g., Google Analytics) to understand usage patterns</li>
-<li>Advertising cookies (e.g., Facebook Pixel) to deliver relevant ads and measure campaign effectiveness</li>
+<li>Advertising cookies (e.g., Meta Pixel, TikTok Pixel) to deliver relevant ads and measure campaign effectiveness</li>
 </ul>
 <p>You can manage cookie preferences through your browser settings. Disabling certain cookies may affect Site functionality.</p>
 <p>We also count visits to the Site with Vercel Web Analytics. It does not use cookies and does not identify you personally.</p>
