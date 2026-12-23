@@ -894,6 +894,17 @@ function buildLeaseUp() {
 // Fires a GA4 event on load (consent-aware via Consent Mode; safe if gtag is blocked)
 const EVT = (name, params) => `<script>try{window.gtag&&gtag('event','${name}',${JSON.stringify(params||{})});}catch(e){}</script>`;
 
+// Fires a Meta Pixel standard event on load so Meta can count sign-ups and purchases, and optimise ads toward them.
+// Sent once per browser session, so reloading a thank-you page does not count twice. Like every Meta call on the
+// site it only leaves the browser after the visitor has accepted cookies.
+const META_EVT = (name, params, key) => `<script>try{(function(){var k='lla_px_${key}';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}window.fbq&&fbq('track','${name}',${JSON.stringify(params||{})});})();}catch(e){}</script>`;
+const USD = s => Number(String(s).replace(/[^0-9.]/g, ''));
+// The course thank-you page is shared by all nine courses. The portal sends buyers to /thank-you-course?course=N,
+// and the page looks up that course's price. Without the number it falls back to the one open course, if there is only one.
+const COURSE_PX = Object.fromEntries(COURSES.map(c => [c.n, { v: USD(c.price), t: c.title }]));
+const ONLY_LIVE = COURSES.filter(isLive).length === 1 ? COURSES.filter(isLive)[0].n : 0;
+const META_COURSE_PURCHASE = `<script>try{(function(){var C=${JSON.stringify(COURSE_PX)},n=new URLSearchParams(location.search).get('course');if(!C[n])n=${ONLY_LIVE}||'';var k='lla_px_course_'+(n||'any');try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}var p={currency:'USD',content_type:'product',content_category:'Course',value:C[n]?C[n].v:${USD(C.pricing.courseDefault)}};if(C[n]){p.content_name='Course '+n+': '+C[n].t;p.content_ids=['course-'+n];}window.fbq&&fbq('track','Purchase',p);})();}catch(e){}</script>`;
+
 // ---------- THANKS ----------
 function buildThanks() {
   const steps = [
@@ -911,7 +922,7 @@ function buildThanks() {
     note: `Grabbed the free e-book? Your download link is inside that first email. Joined The Lease Up? ${NEWS_LIVE ? 'Your first issue lands this Sunday.' : 'It launches soon, and your first issue arrives the day it does.'} Questions anytime: <a href="mailto:${C.brand.contactEmail}">${C.brand.contactEmail}</a>.`,
     secondary
   });
-  write('thanks.html', page(`You're In | ${C.brand.name}`, body + EVT('generate_lead',{method:'email_optin'}), CSS_SHARED + THANKS_CSS));
+  write('thanks.html', page(`You're In | ${C.brand.name}`, body + EVT('generate_lead',{method:'email_optin'}) + META_EVT('Lead', { content_name: 'Email sign-up' }, 'lead_optin'), CSS_SHARED + THANKS_CSS));
 }
 
 // ---------- PURCHASE THANK YOU PAGES ----------
@@ -928,7 +939,7 @@ function buildPurchaseThanks() {
     ],
     cta: { href: C.brand.portalUrl, label: "Go to Student Login" },
     note: `Still nothing after ten minutes? Email <a href="mailto:${C.brand.contactEmail}">${C.brand.contactEmail}</a> and we'll get you in right away.`
-  }) + EVT('course_purchase_confirmed'), CSS_SHARED + THANKS_CSS));
+  }) + EVT('course_purchase_confirmed') + META_COURSE_PURCHASE, CSS_SHARED + THANKS_CSS));
 
   write('thank-you-club.html', page(`Welcome to the Elite Leasing Club | ${C.brand.name}`, tyShell({
     eyebrow: "Welcome to the Club",
@@ -942,7 +953,7 @@ function buildPurchaseThanks() {
     ],
     cta: { href: C.brand.portalUrl, label: "Enter the Club" },
     note: `Need a hand getting in? Email <a href="mailto:${C.brand.contactEmail}">${C.brand.contactEmail}</a> anytime.`
-  }) + EVT('club_purchase_confirmed'), CSS_SHARED + THANKS_CSS));
+  }) + EVT('club_purchase_confirmed') + META_EVT('Purchase', { currency: 'USD', value: USD(FOUNDERS ? C.pricing.clubFounders : C.pricing.clubMonthly), content_type: 'product', content_category: 'Membership', content_name: 'Elite Leasing Club', content_ids: ['club'] }, 'club'), CSS_SHARED + THANKS_CSS));
 
   write('thank-you-playbook.html', page(`Your Playbook Is On The Way | ${C.brand.name}`, tyShell({
     eyebrow: "Purchase Confirmed",
@@ -956,7 +967,7 @@ function buildPurchaseThanks() {
     ],
     cta: { href: "https://luxuryleasingacademy.com/club", label: "See the full system in the Club" },
     note: `Trouble with your download? Email <a href="mailto:${C.brand.contactEmail}">${C.brand.contactEmail}</a> and we'll send it straight over.`
-  }) + EVT('playbook_purchase_confirmed'), CSS_SHARED + THANKS_CSS));
+  }) + EVT('playbook_purchase_confirmed') + META_EVT('Purchase', { currency: 'USD', value: USD(C.pricing.playbook), content_type: 'product', content_category: 'Playbook', content_name: 'The Luxury Leasing Playbook', content_ids: ['playbook'] }, 'playbook'), CSS_SHARED + THANKS_CSS));
 }
 
 // ---------- MEET MATTY ----------
